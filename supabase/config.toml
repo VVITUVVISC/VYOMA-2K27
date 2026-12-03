@@ -1,0 +1,5 @@
+project_id = "vyoma-v2"
+[functions.create-admin-user]
+verify_jwt = false
+[functions.register-participant]
+verify_jwt = false

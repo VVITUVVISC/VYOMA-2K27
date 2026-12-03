@@ -1,0 +1,18 @@
+# Environment variables & privileged Supabase secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Local script dependencies & caches
+node_modules/
+scripts/node_modules/
+.npm/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Supabase CLI temp state
+supabase/.temp/

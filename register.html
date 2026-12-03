@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Participate | VYOMA 2K26</title>
+  <meta name="description" content="Register your team or individual entry for VYOMA 2K26 — Ideathon & Innovation Fest at VVITU, 22–24 January 2027.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>try{var t=localStorage.getItem('vyoma2k26_theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}</script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script defer src="supabase-config.js"></script>
+  <script defer src="supabase-client.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script defer src="app.js"></script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+</head>
+<body class="register-page">
+  <header class="orbital-hud" id="orbitalHud">
+    <a class="orbital-brand" href="index.html" aria-label="VVISC — VYOMA 2K26 Home">
+      <span class="orbital-brand__mark" aria-hidden="true"><img class="chapter-logo" src="assets/vvisc-logo.webp" alt="" width="80" height="80"></span>
+      <span class="orbital-brand__text"><strong>VVISC</strong><small>VYOMA 2K26</small></span>
+    </a>
+
+    <button
+      class="orbital-trigger"
+      id="orbitalTrigger"
+      type="button"
+      aria-expanded="false"
+      aria-controls="orbitalOverlay"
+      aria-label="Open orbital navigation menu"
+    >
+      <svg class="orbital-trigger__glyph" viewBox="0 0 44 44" width="44" height="44" fill="none" aria-hidden="true">
+        <g class="trig-ring trig-ring--outer">
+          <circle cx="22" cy="22" r="20" stroke="currentColor" stroke-width="1" stroke-dasharray="16 6 3 6" stroke-opacity="0.58"/>
+          <path d="M22 0.8V3.8M22 40.2V43.2M0.8 22H3.8M40.2 22H43.2" stroke="#E8C38B" stroke-width="1.2" stroke-opacity="0.72" stroke-linecap="round"/>
+        </g>
+        <g class="trig-ring trig-ring--inner">
+          <circle cx="22" cy="22" r="14.5" stroke="#8B5CF6" stroke-width="0.95" stroke-dasharray="10 6" stroke-opacity="0.52"/>
+          <circle class="trig-orbit-dot" cx="36.5" cy="22" r="1.8" fill="#E8C38B"/>
+          <circle cx="7.5" cy="22" r="1.1" fill="#60A5FA" fill-opacity="0.75"/>
+        </g>
+        <line class="trig-line trig-line--top" x1="14" y1="19" x2="30" y2="19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <line class="trig-line trig-line--bot" x1="16.5" y1="25" x2="27.5" y2="25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <a class="cosmic-register" id="globalRegisterBtn" href="register.html" aria-current="page" aria-label="Register Now for VYOMA 2K26">
+      <span class="cosmic-register__gradient" aria-hidden="true"></span>
+      <span class="cosmic-register__sheen" aria-hidden="true"></span>
+      <span class="cosmic-register__sweep" aria-hidden="true"></span>
+      <span class="cosmic-register__cursor-glow" aria-hidden="true"></span>
+      <span class="cosmic-register__particles" aria-hidden="true"><i></i><i></i></span>
+      <span class="cosmic-register__emblem" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+          <g class="reg-orbit-outer">
+            <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="1" stroke-dasharray="14 5 3 5" stroke-opacity="0.72"/>
+            <circle cx="26" cy="14" r="1.3" fill="currentColor"/>
+          </g>
+          <ellipse class="reg-orbit-inner" cx="14" cy="14" rx="11" ry="4.2" transform="rotate(-28 14 14)" stroke="var(--reg-secondary)" stroke-width="1" stroke-opacity="0.75"/>
+          <path class="reg-star" d="M14 6.5L15.7 12.3L21.5 14L15.7 15.7L14 21.5L12.3 15.7L6.5 14L12.3 12.3L14 6.5Z" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="cosmic-register__label">
+        <span class="label-primary">Register Now</span>
+        <span class="label-alt" aria-hidden="true">Join the Mission</span>
+        <span class="label-mobile" aria-hidden="true">Register</span>
+      </span>
+      <span class="cosmic-register__arrow" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 11.5L11.5 4.5"/>
+          <path d="M5.5 4.5H11.5V10.5"/>
+        </svg>
+      </span>
+      <span class="cosmic-register__ripple" aria-hidden="true"></span>
+    </a>
+
+    <button
+      class="theme-toggle is-light"
+      id="themeToggle"
+      type="button"
+      role="switch"
+      aria-checked="true"
+      aria-label="Toggle Light and Dark mode"
+    >
+      <svg class="theme-toggle__track-marks" viewBox="0 0 82 38" width="82" height="38" fill="none" aria-hidden="true">
+        <line x1="36" y1="6" x2="36" y2="9" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="41" y1="5" x2="41" y2="9.5" stroke="currentColor" stroke-width="1" stroke-opacity="0.5"/>
+        <line x1="46" y1="6" x2="46" y2="9" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="36" y1="29" x2="36" y2="32" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="41" y1="28.5" x2="41" y2="33" stroke="currentColor" stroke-width="1" stroke-opacity="0.5"/>
+        <line x1="46" y1="29" x2="46" y2="32" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+      </svg>
+      <span class="theme-toggle__thumb" aria-hidden="true"></span>
+      <span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4"/>
+          <g class="sun-rays">
+            <path d="M12 2.5V4.8M12 19.2V21.5M2.5 12H4.8M19.2 12H21.5M5.3 5.3L6.9 6.9M17.1 17.1L18.7 18.7M18.7 5.3L17.1 6.9M6.9 17.1L5.3 18.7"/>
+          </g>
+        </svg>
+      </span>
+      <span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19.5 14.2A7.5 7.5 0 0 1 9.8 4.5a7.5 7.5 0 1 0 9.7 9.7z"/>
+          <path class="moon-star" d="M16.5 4.2L17.1 5.9L18.8 6.5L17.1 7.1L16.5 8.8L15.9 7.1L14.2 6.5L15.9 5.9L16.5 4.2Z" fill="currentColor" stroke="none"/>
+          <circle class="moon-twinkle" cx="19.5" cy="9.5" r="0.9" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+    </button>
+
+    <div class="progress" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <section class="pagehead">
+      <div class="eyebrow">05 / Join the mission</div>
+      <h1>Your journey starts here.</h1>
+      <p id="regEventSubtitle">22–24 January 2027 · VVITU</p>
+    </section>
+
+    <section>
+      <div class="reg-shell">
+        <div class="reg-card" id="regFormCard">
+          <div class="reg-alert reg-alert--info" id="regStatusNotice" hidden></div>
+
+          <div class="reg-track-banner">
+            <span>Already registered?</span>
+            <a href="track-registration.html">Track your status ↗</a>
+          </div>
+
+          <form id="vyomaRegisterForm" novalidate>
+            <input type="text" name="website_url" id="regHoneypot" class="reg-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="eyebrow" style="margin-bottom: 10px;">Participant &amp; Team Registration</div>
+            <div class="institution-lockup"><img class="chapter-logo" src="assets/vvisc-logo.webp" alt="VVISC logo" width="80" height="80"><span class="institution-divider" aria-hidden="true"></span><img class="university-logo" src="assets/vvitu-logo.webp" alt="VVIT University logo" width="120" height="80"></div><h2 style="font-size: clamp(26px, 3vw, 34px); margin-top: 0;">Register for VYOMA 2K26</h2>
+
+            <div class="reg-alert reg-alert--error" id="regError" role="alert" hidden></div>
+
+            <div class="reg-grid">
+              <div class="reg-field">
+                <label for="regName">Participant / Lead Name *</label>
+                <input class="reg-input" id="regName" name="participant_name" type="text" maxlength="120" required autocomplete="name" placeholder="Enter full name">
+              </div>
+
+              <div class="reg-field">
+                <label for="regEmail">Email Address *</label>
+                <input class="reg-input" id="regEmail" name="email" type="email" maxlength="160" required autocomplete="email" placeholder="name@example.edu">
+              </div>
+
+              <div class="reg-field">
+                <label for="regPhone">Phone Number *</label>
+                <input class="reg-input" id="regPhone" name="phone_number" type="tel" maxlength="20" required autocomplete="tel" placeholder="+91 98765 43210">
+              </div>
+
+              <div class="reg-field">
+                <label for="regCollege">College / Institution *</label>
+                <input class="reg-input" id="regCollege" name="college_name" type="text" maxlength="180" required placeholder="College full name">
+              </div>
+
+              <div class="reg-field">
+                <label for="regDept">Department / Branch *</label>
+                <input class="reg-input" id="regDept" name="department" type="text" maxlength="120" required placeholder="e.g., CSE, ECE, AI&amp;DS">
+              </div>
+
+              <div class="reg-field">
+                <label for="regYear">Academic Year *</label>
+                <select class="reg-input" id="regYear" name="academic_year" required>
+                  <option value="">Select year</option>
+                  <option value="1st Year">1st Year</option>
+                  <option value="2nd Year">2nd Year</option>
+                  <option value="3rd Year">3rd Year</option>
+                  <option value="4th Year">4th Year</option>
+                  <option value="Postgraduate">Postgraduate</option>
+                </select>
+              </div>
+
+              <div class="reg-field">
+                <label for="choice">Track Selection *</label>
+                <select class="reg-input" id="choice" name="selected_track" required>
+                  <option value="0">Dune to Dawn</option>
+                  <option value="1">Alchemy</option>
+                </select>
+              </div>
+
+              <div class="reg-field">
+                <label for="regChallenge">Challenge Domain *</label>
+                <select class="reg-input" id="regChallenge" name="selected_challenge" required></select>
+              </div>
+
+              <div class="reg-field">
+                <label for="regTeamSize">Participation Size *</label>
+                <select class="reg-input" id="regTeamSize" name="team_size" required>
+                  <option value="1">Individual (1 Participant)</option>
+                  <option value="2" selected>Team of 2 Participants</option>
+                  <option value="3">Team of 3 Participants</option>
+                  <option value="4">Team of 4 Participants</option>
+                </select>
+              </div>
+
+              <div class="reg-field">
+                <label for="regTeamName">Team Name <span id="regTeamReqNote">(Optional for Individual)</span></label>
+                <input class="reg-input" id="regTeamName" name="team_name" type="text" maxlength="120" placeholder="Enter your team name">
+              </div>
+            </div>
+
+            <div class="reg-team-box" id="regTeamBox">
+              <div class="eyebrow" style="margin-bottom: 4px;">Additional Team Members</div>
+              <p style="font-size: 13px; margin-bottom: 0;">Complete details for every additional teammate matching your selected team size.</p>
+              <div class="reg-member-list" id="regMembersList"></div>
+            </div>
+
+            <label class="reg-consent" for="regConsent">
+              <input id="regConsent" name="consent" type="checkbox" required>
+              <span>I confirm the participant information entered above is accurate and consent to VVISC – IUCEE Student Chapter storing this data strictly for VYOMA 2K26 event coordination.</span>
+            </label>
+
+            <button class="pill primary" id="regSubmitBtn" type="submit" style="width: 100%; padding: 14px 24px; font-size: 14px;">
+              Complete Registration ↗
+            </button>
+          </form>
+
+          <div class="reg-success-card" id="regSuccess" hidden>
+            <div class="eyebrow">REGISTRATION SUCCESSFUL</div>
+            <h2 style="margin: 10px 0 8px; font-size: clamp(26px, 3vw, 36px);">Welcome to the VYOMA 2K26 journey.</h2>
+            <p style="margin-inline: auto;">Your registration has been recorded safely in the VYOMA 2K26 database.</p>
+            <div class="reg-ref-code" id="regRefCode">VYOMA26-0000</div>
+            <div style="margin: 10px 0 18px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+              <button class="pill" type="button" id="regCopyIdBtn">Copy Registration ID</button>
+              <a class="pill primary" id="regTrackStatusBtn" href="track-registration.html">Track Registration Status ↗</a>
+            </div>
+            <div class="reg-summary-list" id="regSummaryList"></div>
+            <p id="regEmailStatus" style="font-size: 13px; margin-inline: auto; margin-bottom: 20px;"></p>
+            <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+              <a class="pill primary" href="index.html">Return to Home ↗</a>
+              <a class="pill" href="events.html">Explore VVISC 2026 ↗</a>
+              <button class="pill" type="button" id="regAnotherBtn">Register Another Entry</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          <article class="tile">
+            <div class="eyebrow" style="margin-bottom: 8px;">Event Guidelines</div>
+            <h3>Before you register</h3>
+            <p id="regRulesSummary">Form a team of 2–4 college students (or register individually if enabled). Choose one track and prepare your idea. A prototype is optional.</p>
+            <p id="regDeadlineLine" style="font-size: 13px;"></p>
+            <p style="font-size: 13.5px;">Faculty Coordinator: <strong id="regCoordinatorName">Dr Naveen Ravela</strong></p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+              <a class="pill" href="tracks.html">Explore tracks ↗</a>
+              <a class="pill" id="regInstagramBtn" href="https://www.instagram.com/vvisc_vvitu/">@vvisc_vvitu ↗</a>
+            </div>
+          </article>
+
+          <article class="tile">
+            <div class="eyebrow" style="margin-bottom: 8px;">Questions?</div>
+            <h3>Contact VVISC Team</h3>
+            <form id="vyomaContactForm" novalidate style="margin-top: 14px; display: grid; gap: 12px;">
+              <div class="reg-alert" id="contactFeedback" hidden></div>
+              <div class="reg-field">
+                <label for="contactName">Your Name *</label>
+                <input class="reg-input" id="contactName" type="text" maxlength="120" required placeholder="Full name">
+              </div>
+              <div class="reg-field">
+                <label for="contactEmail">Email *</label>
+                <input class="reg-input" id="contactEmail" type="email" maxlength="160" required placeholder="you@example.com">
+              </div>
+              <div class="reg-field">
+                <label for="contactSubject">Subject *</label>
+                <input class="reg-input" id="contactSubject" type="text" maxlength="160" required placeholder="Track or registration query">
+              </div>
+              <div class="reg-field">
+                <label for="contactMessage">Message *</label>
+                <textarea class="reg-input" id="contactMessage" rows="3" maxlength="2000" required placeholder="How can our team help?"></textarea>
+              </div>
+              <button class="pill primary" id="contactSubmitBtn" type="submit">Send Message ↗</button>
+            </form>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="footer-institutions"><div class="institution-lockup"><img class="chapter-logo" src="assets/vvisc-logo.webp" alt="VVISC logo" width="80" height="80"><span class="institution-divider" aria-hidden="true"></span><img class="university-logo" src="assets/vvitu-logo.webp" alt="VVIT University logo" width="120" height="80"></div><div><strong>VVISC · IUCEE Student Chapter</strong><small>VVIT University</small></div></div>
+    <span>VYOMA 2K26 · VVISC IUCEE Student Chapter · VVITU</span>
+    <div class="footer-links">
+      <a href="track-registration.html">Track Registration</a>
+      <a href="https://www.instagram.com/vvisc_vvitu/">@vvisc_vvitu ↗</a>
+      <a class="footer-signin" href="admin-login.html">Sign In</a>
+    </div>
+  </footer>
+</body>
+</html>

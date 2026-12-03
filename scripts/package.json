@@ -1,0 +1,10 @@
+{
+  "name": "vyoma-admin-setup-scripts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "One-time local Supabase Auth Admin setup utility for VYOMA 2K26",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1"
+  }
+}

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track Your Registration | VYOMA 2K26 — VVISC</title>
+  <meta name="description" content="Track your VYOMA 2K26 participant or team registration status in real time using your Registration ID and registered email.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>try{var t=localStorage.getItem('vyoma2k26_theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}</script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script defer src="supabase-config.js"></script>
+  <script defer src="supabase-client.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="orbital-hud" id="orbitalHud">
+    <a class="orbital-brand" href="index.html" aria-label="VVISC — VYOMA 2K26 Home">
+      <span class="orbital-brand__mark" aria-hidden="true"><img class="chapter-logo" src="assets/vvisc-logo.webp" alt="" width="80" height="80"></span>
+      <span class="orbital-brand__text"><strong>VVISC</strong><small>VYOMA 2K26</small></span>
+    </a>
+
+    <button
+      class="orbital-trigger"
+      id="orbitalTrigger"
+      type="button"
+      aria-expanded="false"
+      aria-controls="orbitalOverlay"
+      aria-label="Open orbital navigation menu"
+    >
+      <svg class="orbital-trigger__glyph" viewBox="0 0 44 44" width="44" height="44" fill="none" aria-hidden="true">
+        <g class="trig-ring trig-ring--outer">
+          <circle cx="22" cy="22" r="20" stroke="currentColor" stroke-width="1" stroke-dasharray="16 6 3 6" stroke-opacity="0.58"/>
+          <path d="M22 0.8V3.8M22 40.2V43.2M0.8 22H3.8M40.2 22H43.2" stroke="#E8C38B" stroke-width="1.2" stroke-opacity="0.72" stroke-linecap="round"/>
+        </g>
+        <g class="trig-ring trig-ring--inner">
+          <circle cx="22" cy="22" r="14.5" stroke="#8B5CF6" stroke-width="0.95" stroke-dasharray="10 6" stroke-opacity="0.52"/>
+          <circle class="trig-orbit-dot" cx="36.5" cy="22" r="1.8" fill="#E8C38B"/>
+          <circle cx="7.5" cy="22" r="1.1" fill="#60A5FA" fill-opacity="0.75"/>
+        </g>
+        <line class="trig-line trig-line--top" x1="14" y1="19" x2="30" y2="19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <line class="trig-line trig-line--bot" x1="16.5" y1="25" x2="27.5" y2="25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <a class="cosmic-register" id="globalRegisterBtn" href="register.html" aria-label="Register Now for VYOMA 2K26">
+      <span class="cosmic-register__gradient" aria-hidden="true"></span>
+      <span class="cosmic-register__sheen" aria-hidden="true"></span>
+      <span class="cosmic-register__sweep" aria-hidden="true"></span>
+      <span class="cosmic-register__cursor-glow" aria-hidden="true"></span>
+      <span class="cosmic-register__particles" aria-hidden="true"><i></i><i></i></span>
+      <span class="cosmic-register__emblem" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+          <g class="reg-orbit-outer">
+            <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="1" stroke-dasharray="14 5 3 5" stroke-opacity="0.72"/>
+            <circle cx="26" cy="14" r="1.3" fill="currentColor"/>
+          </g>
+          <ellipse class="reg-orbit-inner" cx="14" cy="14" rx="11" ry="4.2" transform="rotate(-28 14 14)" stroke="var(--reg-secondary)" stroke-width="1" stroke-opacity="0.75"/>
+          <path class="reg-star" d="M14 6.5L15.7 12.3L21.5 14L15.7 15.7L14 21.5L12.3 15.7L6.5 14L12.3 12.3L14 6.5Z" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="cosmic-register__label">
+        <span class="label-primary">Register Now</span>
+        <span class="label-alt" aria-hidden="true">Join the Mission</span>
+        <span class="label-mobile" aria-hidden="true">Register</span>
+      </span>
+      <span class="cosmic-register__arrow" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 11.5L11.5 4.5"/>
+          <path d="M5.5 4.5H11.5V10.5"/>
+        </svg>
+      </span>
+      <span class="cosmic-register__ripple" aria-hidden="true"></span>
+    </a>
+
+    <button
+      class="theme-toggle is-light"
+      id="themeToggle"
+      type="button"
+      role="switch"
+      aria-checked="true"
+      aria-label="Toggle Light and Dark mode"
+    >
+      <svg class="theme-toggle__track-marks" viewBox="0 0 82 38" width="82" height="38" fill="none" aria-hidden="true">
+        <line x1="36" y1="6" x2="36" y2="9" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="41" y1="5" x2="41" y2="9.5" stroke="currentColor" stroke-width="1" stroke-opacity="0.5"/>
+        <line x1="46" y1="6" x2="46" y2="9" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="36" y1="29" x2="36" y2="32" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="41" y1="28.5" x2="41" y2="33" stroke="currentColor" stroke-width="1" stroke-opacity="0.5"/>
+        <line x1="46" y1="29" x2="46" y2="32" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+      </svg>
+      <span class="theme-toggle__thumb" aria-hidden="true"></span>
+      <span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4"/>
+          <g class="sun-rays">
+            <path d="M12 2.5V4.8M12 19.2V21.5M2.5 12H4.8M19.2 12H21.5M5.3 5.3L6.9 6.9M17.1 17.1L18.7 18.7M18.7 5.3L17.1 6.9M6.9 17.1L5.3 18.7"/>
+          </g>
+        </svg>
+      </span>
+      <span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19.5 14.2A7.5 7.5 0 0 1 9.8 4.5a7.5 7.5 0 1 0 9.7 9.7z"/>
+          <path class="moon-star" d="M16.5 4.2L17.1 5.9L18.8 6.5L17.1 7.1L16.5 8.8L15.9 7.1L14.2 6.5L15.9 5.9L16.5 4.2Z" fill="currentColor" stroke="none"/>
+          <circle class="moon-twinkle" cx="19.5" cy="9.5" r="0.9" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+    </button>
+
+    <div class="progress" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <section class="pagehead">
+      <div class="eyebrow">06 / Registration Portal</div>
+      <h1>Track Your Registration</h1>
+      <p>Your journey to VYOMA 2K26 begins here. Check your registration status and stay updated.</p>
+    </section>
+
+    <section>
+      <div class="reg-shell track-shell">
+        <div class="reg-card track-lookup-card">
+          <form id="vyomaTrackForm" novalidate>
+            <input type="text" name="website_url" id="trackHoneypot" class="reg-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="institution-lockup" style="margin-bottom: 16px;"><img class="chapter-logo" src="assets/vvisc-logo.webp" alt="VVISC logo" width="80" height="80"><span class="institution-divider" aria-hidden="true"></span><img class="university-logo" src="assets/vvitu-logo.webp" alt="VVIT University logo" width="120" height="80"></div>
+            <div class="eyebrow" style="margin-bottom: 8px;">Real-Time Verification</div>
+            <h2 style="font-size: clamp(24px, 2.8vw, 32px); margin-top: 0;">Check Application Status</h2>
+            <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 18px;">
+              Enter your unique VYOMA Registration ID and the email address used during submission. No login account is needed.
+            </p>
+
+            <div class="reg-alert reg-alert--error" id="trackError" role="alert" hidden></div>
+
+            <div class="reg-grid">
+              <div class="reg-field">
+                <label for="trackRegId">Registration ID *</label>
+                <input
+                  class="reg-input"
+                  id="trackRegId"
+                  name="registration_id"
+                  type="text"
+                  maxlength="36"
+                  required
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="VYOMA26-1006-0C42"
+                  style="text-transform: uppercase; letter-spacing: 0.04em;"
+                >
+              </div>
+
+              <div class="reg-field">
+                <label for="trackEmail">Registered Email Address *</label>
+                <input
+                  class="reg-input"
+                  id="trackEmail"
+                  name="email"
+                  type="email"
+                  maxlength="160"
+                  required
+                  autocomplete="email"
+                  placeholder="lead@example.edu"
+                >
+              </div>
+            </div>
+
+            <div class="track-form-actions">
+              <button class="pill primary track-submit-btn" id="trackSubmitBtn" type="submit">
+                <span class="track-spinner" aria-hidden="true"></span>
+                <span class="track-btn-label">Check Registration Status ↗</span>
+              </button>
+              <button class="pill" id="trackClearBtn" type="button">Clear Form</button>
+            </div>
+          </form>
+
+          <!-- Live Verification Result Card -->
+          <div class="track-result-card" id="trackResultCard" hidden aria-live="polite">
+            <div class="track-result-head">
+              <div>
+                <div class="eyebrow" style="margin-bottom: 4px;">VERIFIED RECORD</div>
+                <div class="track-result-id" id="trRegNumber">VYOMA26-0000</div>
+              </div>
+              <span class="track-status-badge" id="trStatusBadge">Pending</span>
+            </div>
+
+            <p class="track-status-desc" id="trStatusDesc"></p>
+
+            <!-- Animated Cosmic Progress Timeline -->
+            <div class="track-timeline" id="trackTimeline" role="region" aria-label="Registration approval progress"></div>
+
+            <!-- Public Administrator Remarks (Visible Only If Provided) -->
+            <div class="track-remarks-box" id="trPublicRemarksBox" hidden>
+              <div class="track-remarks-label">VVISC Administrator Remarks</div>
+              <p id="trPublicRemarksText"></p>
+            </div>
+
+            <div class="reg-summary-list track-summary-grid" id="trDetailsGrid"></div>
+
+            <div class="track-result-actions">
+              <button class="pill" type="button" id="trCopyIdBtn">Copy Registration ID</button>
+              <button class="pill primary" type="button" id="trRefreshBtn">
+                <span class="track-spinner" aria-hidden="true"></span>
+                <span class="track-btn-label">Refresh Status ↻</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          <article class="tile">
+            <div class="eyebrow" style="margin-bottom: 8px;">Need Assistance?</div>
+            <h3>Quick Links</h3>
+            <p style="font-size: 14px; color: var(--text-secondary);">
+              Haven't registered yet or spotted a mistake in your submission? Reach out or register below.
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
+              <a class="pill primary" href="register.html">Register Now ↗</a>
+              <a class="pill" href="register.html#vyomaContactForm">Contact VVISC Team ↗</a>
+              <a class="pill" href="index.html">← Return to Home</a>
+            </div>
+          </article>
+
+          <article class="tile">
+            <div class="eyebrow" style="margin-bottom: 8px;">Privacy Guarantee</div>
+            <h3>Protected Participant Lookup</h3>
+            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 0;">
+              Both your Registration ID and your registered Team Lead email are verified securely on the server. Sensitive personal phone numbers and teammates' contact details remain private.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="footer-institutions"><div class="institution-lockup"><img class="chapter-logo" src="assets/vvisc-logo.webp" alt="VVISC logo" width="80" height="80"><span class="institution-divider" aria-hidden="true"></span><img class="university-logo" src="assets/vvitu-logo.webp" alt="VVIT University logo" width="120" height="80"></div><div><strong>VVISC · IUCEE Student Chapter</strong><small>VVIT University</small></div></div>
+    <div class="footer-links">
+      <a href="track-registration.html">Track Registration</a>
+      <a href="https://www.instagram.com/vvisc_vvitu/">@vvisc_vvitu ↗</a>
+      <a class="footer-signin" href="admin-login.html">Sign In</a>
+    </div>
+  </footer>
+</body>
+</html>

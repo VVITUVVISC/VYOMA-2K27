@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administrator Sign In | VYOMA 2K26</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>try{var t=localStorage.getItem('vyoma2k26_theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}</script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script defer src="supabase-config.js"></script>
+  <script defer src="supabase-client.js"></script>
+  <script defer src="app.js"></script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+</head>
+<body class="admin-auth-page">
+  <header class="orbital-hud">
+    <a class="orbital-brand" href="index.html" aria-label="VVISC — VYOMA 2K26 Home">
+      <span class="orbital-brand__mark" aria-hidden="true"><img class="chapter-logo" src="assets/vvisc-logo.webp" alt="" width="80" height="80"></span>
+      <span class="orbital-brand__text"><strong>VVISC</strong><small>VYOMA 2K26</small></span>
+    </a>
+
+    <button
+      class="theme-toggle is-light"
+      id="themeToggle"
+      type="button"
+      role="switch"
+      aria-checked="true"
+      aria-label="Toggle Light and Dark mode"
+      style="top: clamp(18px, 2.7vh, 28px);"
+    >
+      <svg class="theme-toggle__track-marks" viewBox="0 0 82 38" width="82" height="38" fill="none" aria-hidden="true">
+        <line x1="36" y1="6" x2="36" y2="9" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="41" y1="5" x2="41" y2="9.5" stroke="currentColor" stroke-width="1" stroke-opacity="0.5"/>
+        <line x1="46" y1="6" x2="46" y2="9" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="36" y1="29" x2="36" y2="32" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="41" y1="28.5" x2="41" y2="33" stroke="currentColor" stroke-width="1" stroke-opacity="0.5"/>
+        <line x1="46" y1="29" x2="46" y2="32" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+      </svg>
+      <span class="theme-toggle__thumb" aria-hidden="true"></span>
+      <span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4"/>
+          <g class="sun-rays"><path d="M12 2.5V4.8M12 19.2V21.5M2.5 12H4.8M19.2 12H21.5M5.3 5.3L6.9 6.9M17.1 17.1L18.7 18.7M18.7 5.3L17.1 6.9M6.9 17.1L5.3 18.7"/></g>
+        </svg>
+      </span>
+      <span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19.5 14.2A7.5 7.5 0 0 1 9.8 4.5a7.5 7.5 0 1 0 9.7 9.7z"/>
+          <path class="moon-star" d="M16.5 4.2L17.1 5.9L18.8 6.5L17.1 7.1L16.5 8.8L15.9 7.1L14.2 6.5L15.9 5.9L16.5 4.2Z" fill="currentColor" stroke="none"/>
+          <circle class="moon-twinkle" cx="19.5" cy="9.5" r="0.9" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+    </button>
+  </header>
+
+  <main class="auth-shell">
+    <div class="auth-nebula" aria-hidden="true"></div>
+    <section class="auth-card" aria-labelledby="authHeading">
+      <div class="institution-lockup"><img class="chapter-logo" src="assets/vvisc-logo.webp" alt="VVISC logo" width="80" height="80"><span class="institution-divider" aria-hidden="true"></span><img class="university-logo" src="assets/vvitu-logo.webp" alt="VVIT University logo" width="120" height="80"></div><div class="auth-brand-badges">
+        <span>VYOMA 2K26</span>
+        <span>·</span>
+        <span>VVISC – IUCEE</span>
+      </div>
+      <h1 id="authHeading">Administrator Sign In</h1>
+      <p class="auth-sub" id="authSubtitle">Sign in with your pre-authorized administrator email and password. Public administrator sign-up is disabled.</p>
+
+      <div class="reg-alert reg-alert--error" id="authError" role="alert" hidden></div>
+      <div class="reg-alert reg-alert--info" id="authNotice" hidden></div>
+
+      <!-- Authentication Method Selector (Email & Password Default) -->
+      <div class="auth-mode-tabs" id="authModeTabs" role="tablist" aria-label="Authentication method">
+        <button class="auth-mode-tab is-active" id="tabPasswordBtn" type="button" role="tab" aria-selected="true">Email &amp; Password</button>
+        <button class="auth-mode-tab" id="tabMagicBtn" type="button" role="tab" aria-selected="false">Magic Link / OTP</button>
+      </div>
+
+      <!-- 1. Primary Form: Email & Password -->
+      <form id="passwordLoginForm" novalidate>
+        <div class="reg-field" style="margin-bottom: 14px;">
+          <label for="adminEmail">Authorized Email</label>
+          <input class="reg-input" id="adminEmail" type="email" autocomplete="email" required placeholder="admin@yourdomain.edu">
+        </div>
+
+        <div class="reg-field" style="margin-bottom: 18px;">
+          <div class="auth-field-row">
+            <label for="adminPassword">Password</label>
+            <button class="auth-text-link" id="forgotPasswordBtn" type="button">Forgot password?</button>
+          </div>
+          <div class="auth-password-wrap">
+            <input class="reg-input" id="adminPassword" type="password" autocomplete="current-password" required placeholder="Enter administrator password">
+            <button
+              class="auth-eye-btn"
+              id="togglePasswordBtn"
+              type="button"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <svg class="eye-show" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="eye-hide" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.9 4.2A10.6 10.6 0 0 1 12 4c6.2 0 10 8 10 8a17.6 17.6 0 0 1-3.2 4.3"/>
+                <path d="M6.6 6.6A17.7 17.7 0 0 0 2 12s3.8 8 10 8a9.8 9.8 0 0 0 5.4-1.6"/>
+                <path d="M14.1 14.1A3 3 0 0 1 9.9 9.9"/>
+                <path d="M3 3l18 18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="pill primary auth-submit-btn" id="passwordSignInBtn" type="submit">
+          <span class="auth-spinner" aria-hidden="true"></span>
+          <span class="auth-btn-label">Sign In ↗</span>
+        </button>
+      </form>
+
+      <!-- 2. Alternative Form: Magic Link / Email OTP -->
+      <div id="magicLoginPanel" hidden>
+        <form id="magicLoginForm" novalidate>
+          <div class="reg-field" style="margin-bottom: 16px;">
+            <label for="magicEmail">Authorized Administrator Email</label>
+            <input class="reg-input" id="magicEmail" type="email" autocomplete="email" required placeholder="admin@yourdomain.edu">
+          </div>
+
+          <button class="pill primary auth-submit-btn" id="sendLinkBtn" type="submit">
+            <span class="auth-spinner" aria-hidden="true"></span>
+            <span class="auth-btn-label">Send Sign In Link / OTP ↗</span>
+          </button>
+        </form>
+
+        <form id="adminOtpForm" hidden style="margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border-color);">
+          <div class="reg-field" style="margin-bottom: 12px;">
+            <label for="adminOtpCode">Enter 6-Digit Email OTP Code</label>
+            <input class="reg-input" id="adminOtpCode" type="text" inputmode="numeric" maxlength="12" autocomplete="one-time-code" placeholder="Enter code from email">
+          </div>
+          <button class="pill primary auth-submit-btn" id="verifyOtpBtn" type="submit">
+            <span class="auth-spinner" aria-hidden="true"></span>
+            <span class="auth-btn-label">Verify OTP &amp; Open Dashboard ↗</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- 3. Forgot Password Recovery Email Form -->
+      <form id="forgotPasswordForm" hidden novalidate>
+        <div class="reg-field" style="margin-bottom: 16px;">
+          <label for="resetEmail">Registered Administrator Email</label>
+          <input class="reg-input" id="resetEmail" type="email" autocomplete="email" required placeholder="admin@yourdomain.edu">
+        </div>
+
+        <button class="pill primary auth-submit-btn" id="sendResetBtn" type="submit" style="margin-bottom: 12px;">
+          <span class="auth-spinner" aria-hidden="true"></span>
+          <span class="auth-btn-label">Send Recovery Link ↗</span>
+        </button>
+
+        <div style="text-align: center;">
+          <button class="auth-text-link" id="backToPasswordBtn" type="button">← Back to Email &amp; Password Sign In</button>
+        </div>
+      </form>
+
+      <!-- 4. Recovery Update Password Form (Activated via Supabase Recovery Redirect) -->
+      <form id="recoveryUpdateForm" hidden novalidate>
+        <div class="reg-field" style="margin-bottom: 14px;">
+          <label for="newRecoveryPassword">New Administrator Password</label>
+          <div class="auth-password-wrap">
+            <input class="reg-input" id="newRecoveryPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters">
+            <button class="auth-eye-btn" id="toggleRecoveryEyeBtn" type="button" aria-label="Show new password" aria-pressed="false">
+              <svg class="eye-show" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="eye-hide" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.9 4.2A10.6 10.6 0 0 1 12 4c6.2 0 10 8 10 8a17.6 17.6 0 0 1-3.2 4.3"/>
+                <path d="M6.6 6.6A17.7 17.7 0 0 0 2 12s3.8 8 10 8a9.8 9.8 0 0 0 5.4-1.6"/>
+                <path d="M14.1 14.1A3 3 0 0 1 9.9 9.9"/>
+                <path d="M3 3l18 18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="reg-field" style="margin-bottom: 18px;">
+          <label for="confirmRecoveryPassword">Confirm New Password</label>
+          <input class="reg-input" id="confirmRecoveryPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Re-enter new password">
+        </div>
+
+        <button class="pill primary auth-submit-btn" id="saveRecoveryBtn" type="submit">
+          <span class="auth-spinner" aria-hidden="true"></span>
+          <span class="auth-btn-label">Update Password &amp; Continue ↗</span>
+        </button>
+      </form>
+
+      <div class="auth-footer-links">
+        <a href="index.html">← Return to Website</a>
+        <span id="authLoadingStatus" class="auth-loading" hidden>Verifying authorization…</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const modeTabs = document.getElementById('authModeTabs');
+      const tabPasswordBtn = document.getElementById('tabPasswordBtn');
+      const tabMagicBtn = document.getElementById('tabMagicBtn');
+      const passwordForm = document.getElementById('passwordLoginForm');
+      const magicPanel = document.getElementById('magicLoginPanel');
+      const magicForm = document.getElementById('magicLoginForm');
+      const otpForm = document.getElementById('adminOtpForm');
+      const forgotForm = document.getElementById('forgotPasswordForm');
+      const recoveryForm = document.getElementById('recoveryUpdateForm');
+
+      const emailInput = document.getElementById('adminEmail');
+      const passwordInput = document.getElementById('adminPassword');
+      const magicEmailInput = document.getElementById('magicEmail');
+      const resetEmailInput = document.getElementById('resetEmail');
+      const otpInput = document.getElementById('adminOtpCode');
+      const newRecoveryInput = document.getElementById('newRecoveryPassword');
+      const confirmRecoveryInput = document.getElementById('confirmRecoveryPassword');
+
+      const passwordSignInBtn = document.getElementById('passwordSignInBtn');
+      const sendLinkBtn = document.getElementById('sendLinkBtn');
+      const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+      const sendResetBtn = document.getElementById('sendResetBtn');
+      const saveRecoveryBtn = document.getElementById('saveRecoveryBtn');
+
+      const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+      const toggleRecoveryEyeBtn = document.getElementById('toggleRecoveryEyeBtn');
+      const forgotBtn = document.getElementById('forgotPasswordBtn');
+      const backToPasswordBtn = document.getElementById('backToPasswordBtn');
+
+      const authHeading = document.getElementById('authHeading');
+      const authSubtitle = document.getElementById('authSubtitle');
+      const errEl = document.getElementById('authError');
+      const noticeEl = document.getElementById('authNotice');
+      const loadingEl = document.getElementById('authLoadingStatus');
+
+      let isAuthBusy = false;
+      let isRecoveryMode = /type=recovery/i.test(window.location.hash + window.location.search);
+
+      function clearAlerts() {
+        errEl.hidden = true;
+        errEl.textContent = '';
+        noticeEl.hidden = true;
+        noticeEl.textContent = '';
+      }
+      function showErr(msg) {
+        errEl.textContent = msg;
+        errEl.hidden = false;
+        noticeEl.hidden = true;
+      }
+      function showNotice(msg) {
+        noticeEl.textContent = msg;
+        noticeEl.hidden = false;
+        errEl.hidden = true;
+      }
+
+      function setButtonLoading(btn, busy, busyLabel, idleLabel) {
+        if (!btn) return;
+        btn.disabled = busy;
+        btn.classList.toggle('is-loading', busy);
+        const labelEl = btn.querySelector('.auth-btn-label');
+        if (labelEl) labelEl.textContent = busy ? busyLabel : idleLabel;
+      }
+
+      function setAuthBusy(busy) {
+        isAuthBusy = busy;
+        loadingEl.hidden = !busy;
+      }
+
+      function bindPasswordEye(btn, input) {
+        if (!btn || !input) return;
+        btn.addEventListener('click', () => {
+          const nextShow = input.type === 'password';
+          input.type = nextShow ? 'text' : 'password';
+          btn.classList.toggle('is-visible', nextShow);
+          btn.setAttribute('aria-pressed', nextShow ? 'true' : 'false');
+          btn.setAttribute('aria-label', nextShow ? 'Hide password' : 'Show password');
+        });
+      }
+
+      bindPasswordEye(togglePasswordBtn, passwordInput);
+      bindPasswordEye(toggleRecoveryEyeBtn, newRecoveryInput);
+
+      function switchView(view) {
+        clearAlerts();
+        passwordForm.hidden = view !== 'password';
+        magicPanel.hidden = view !== 'magic';
+        forgotForm.hidden = view !== 'forgot';
+        recoveryForm.hidden = view !== 'recovery';
+        modeTabs.hidden = view === 'forgot' || view === 'recovery';
+
+        tabPasswordBtn.classList.toggle('is-active', view === 'password');
+        tabPasswordBtn.setAttribute('aria-selected', view === 'password' ? 'true' : 'false');
+        tabMagicBtn.classList.toggle('is-active', view === 'magic');
+        tabMagicBtn.setAttribute('aria-selected', view === 'magic' ? 'true' : 'false');
+
+        if (view === 'forgot') {
+          authHeading.textContent = 'Reset Password';
+          authSubtitle.textContent = 'Enter your authorized administrator email to receive a secure password reset link.';
+        } else if (view === 'recovery') {
+          authHeading.textContent = 'Set New Password';
+          authSubtitle.textContent = 'Create a strong new password (at least 8 characters) for your administrator account.';
+        } else {
+          authHeading.textContent = 'Administrator Sign In';
+          authSubtitle.textContent = 'Sign in with your pre-authorized administrator email and password. Public administrator sign-up is disabled.';
+        }
+      }
+
+      tabPasswordBtn.addEventListener('click', () => {
+        if (emailInput.value && !magicEmailInput.value) magicEmailInput.value = emailInput.value;
+        switchView('password');
+      });
+
+      tabMagicBtn.addEventListener('click', () => {
+        if (emailInput.value && !magicEmailInput.value) magicEmailInput.value = emailInput.value;
+        switchView('magic');
+      });
+
+      forgotBtn.addEventListener('click', () => {
+        if (emailInput.value && !resetEmailInput.value) resetEmailInput.value = emailInput.value;
+        switchView('forgot');
+      });
+
+      backToPasswordBtn.addEventListener('click', () => switchView('password'));
+
+      async function checkExistingOrCallbackSession() {
+        const sb = window.VyomaSupabase;
+        if (!sb) return;
+        if (isRecoveryMode) {
+          switchView('recovery');
+          if (!sb.isConfigured && sb.hasConfig && !sb.sdkLoaded) {
+            showErr('Supabase JS library is not loaded yet. Reload when connected to the internet to save your new password.');
+          }
+          return;
+        }
+        if (!sb.hasConfig) {
+          showErr('Supabase public credentials are not configured yet in supabase-config.js.');
+          return;
+        }
+        if (!sb.sdkLoaded) {
+          showErr('Supabase client library failed to load. Verify internet connectivity and reload.');
+          return;
+        }
+
+        // Handle error messages returned directly in URL hash/query by Supabase redirects
+        const urlParams = new URLSearchParams(window.location.search + '&' + window.location.hash.replace(/^#/, ''));
+        const redirectErr = urlParams.get('error_description') || urlParams.get('error');
+        if (redirectErr) {
+          showErr(sb.formatAdminAuthError({ message: redirectErr }));
+        }
+
+        loadingEl.hidden = false;
+        try {
+          const res = await sb.verifyActiveAdminSession({ syncSignIn: false });
+          if (res.authorized) {
+            window.location.replace('admin.html');
+            return;
+          }
+          if (res.reason === 'unauthorized' || res.reason === 'inactive' || res.reason === 'migration_required' || res.reason === 'db_error' || res.reason === 'expired_session') {
+            showErr(res.errorMessage || 'Session verification error. Please sign in again.');
+          }
+        } catch (err) {
+          showErr(sb.formatAdminAuthError(err, 'Unable to verify authentication session.'));
+        } finally {
+          loadingEl.hidden = true;
+        }
+      }
+
+      if (window.VyomaSupabase?.client) {
+        window.VyomaSupabase.client.auth.onAuthStateChange(async (event) => {
+          if (event === 'PASSWORD_RECOVERY') {
+            isRecoveryMode = true;
+            switchView('recovery');
+            showNotice('Recovery session verified. Set your new administrator password below.');
+            return;
+          }
+          if (event === 'SIGNED_IN' && !isRecoveryMode && !isAuthBusy) {
+            await checkExistingOrCallbackSession();
+          }
+        });
+      }
+
+      checkExistingOrCallbackSession();
+
+      window.addEventListener('hashchange', () => {
+        if (/type=recovery/i.test(window.location.hash + window.location.search)) {
+          isRecoveryMode = true;
+          switchView('recovery');
+        }
+      });
+
+      function ensureReadyClient() {
+        const sb = window.VyomaSupabase;
+        if (!sb || !sb.hasConfig) {
+          showErr('Configure SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in supabase-config.js first.');
+          return null;
+        }
+        if (!sb.sdkLoaded || !sb.isConfigured) {
+          showErr('Supabase client library failed to load. Check internet access and reload.');
+          return null;
+        }
+        return sb;
+      }
+
+      // Primary Handler: Email + Password Authentication
+      passwordForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isAuthBusy) return;
+        clearAlerts();
+
+        const sb = ensureReadyClient();
+        if (!sb) return;
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        setAuthBusy(true);
+        setButtonLoading(passwordSignInBtn, true, 'Signing In…', 'Sign In ↗');
+
+        try {
+          const check = await sb.signInAdminWithPassword(email, password);
+          if (check.authorized) {
+            window.location.replace('admin.html');
+            return;
+          }
+        } catch (err) {
+          showErr(sb.formatAdminAuthError(err, 'Incorrect email or password.'));
+        } finally {
+          setAuthBusy(false);
+          setButtonLoading(passwordSignInBtn, false, 'Signing In…', 'Sign In ↗');
+        }
+      });
+
+      // Alternative Handler: Magic Link / OTP
+      magicForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isAuthBusy) return;
+        clearAlerts();
+
+        const sb = ensureReadyClient();
+        if (!sb) return;
+
+        setAuthBusy(true);
+        setButtonLoading(sendLinkBtn, true, 'Sending…', 'Send Sign In Link / OTP ↗');
+
+        try {
+          await sb.sendAdminLoginLink(magicEmailInput.value.trim());
+          showNotice('Check your inbox for the sign-in link or 6-digit verification code. Only pre-authorized administrator accounts will receive a link.');
+          otpForm.hidden = false;
+        } catch (err) {
+          showErr(err?.message || 'Unable to send login link right now.');
+        } finally {
+          setAuthBusy(false);
+          setButtonLoading(sendLinkBtn, false, 'Sending…', 'Send Sign In Link / OTP ↗');
+        }
+      });
+
+      otpForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isAuthBusy) return;
+        clearAlerts();
+
+        const sb = window.VyomaSupabase;
+        setAuthBusy(true);
+        setButtonLoading(verifyOtpBtn, true, 'Verifying…', 'Verify OTP & Open Dashboard ↗');
+
+        try {
+          await sb.verifyAdminEmailOtp(magicEmailInput.value.trim(), otpInput.value.trim());
+          const check = await sb.verifyActiveAdminSession();
+          if (check.authorized) {
+            window.location.replace('admin.html');
+          } else {
+            showErr(check.errorMessage || 'Access denied. This account is not an active administrator.');
+          }
+        } catch (err) {
+          showErr(err?.message || 'Invalid or expired OTP code.');
+        } finally {
+          setAuthBusy(false);
+          setButtonLoading(verifyOtpBtn, false, 'Verifying…', 'Verify OTP & Open Dashboard ↗');
+        }
+      });
+
+      // Forgot Password Handler
+      forgotForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isAuthBusy) return;
+        clearAlerts();
+
+        const sb = ensureReadyClient();
+        if (!sb) return;
+
+        setAuthBusy(true);
+        setButtonLoading(sendResetBtn, true, 'Sending Recovery Link…', 'Send Recovery Link ↗');
+
+        try {
+          await sb.sendAdminPasswordReset(resetEmailInput.value.trim());
+          showNotice('If that email is registered in Supabase Auth, a password recovery link has been sent. Open the link to set your new password.');
+        } catch (err) {
+          showErr(err?.message || 'Could not initiate password recovery.');
+        } finally {
+          setAuthBusy(false);
+          setButtonLoading(sendResetBtn, false, 'Sending Recovery Link…', 'Send Recovery Link ↗');
+        }
+      });
+
+      // Recovery Password Update Handler
+      recoveryForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isAuthBusy) return;
+        clearAlerts();
+
+        const newPwd = newRecoveryInput.value;
+        const confirmPwd = confirmRecoveryInput.value;
+        if (newPwd.length < 8) {
+          showErr('New password must be at least 8 characters long.');
+          return;
+        }
+        if (newPwd !== confirmPwd) {
+          showErr('Passwords do not match. Please re-enter cleanly.');
+          return;
+        }
+
+        const sb = window.VyomaSupabase;
+        setAuthBusy(true);
+        setButtonLoading(saveRecoveryBtn, true, 'Updating Password…', 'Update Password & Continue ↗');
+
+        try {
+          await sb.updateAdminPassword(newPwd);
+          isRecoveryMode = false;
+          const check = await sb.verifyActiveAdminSession();
+          if (check.authorized) {
+            window.location.replace('admin.html');
+          } else {
+            showErr(check.errorMessage || 'Password updated, but this account is not authorized in admin_users.');
+          }
+        } catch (err) {
+          showErr(err?.message || 'Could not update password. Your recovery link may have expired.');
+        } finally {
+          setAuthBusy(false);
+          setButtonLoading(saveRecoveryBtn, false, 'Updating Password…', 'Update Password & Continue ↗');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
