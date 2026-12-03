@@ -529,7 +529,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `vyoma-2k26-registrations-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `vyoma-2k27-registrations-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -2130,7 +2130,7 @@
     (data || []).forEach((r) => { map[r.setting_key] = r.setting_value || {}; });
 
     const regOpen = map.registration_open || { enabled: true, notice: '' };
-    const eventInfo = map.event_info || { title: 'VYOMA 2K26', dates: '22–24 January 2027', venue: 'VVITU' };
+    const eventInfo = map.event_info || { title: 'VYOMA 2K27', dates: '22–24 January 2027', venue: 'VVITU' };
     const contactInfo = map.contact_info || { faculty_coordinator: 'Dr Naveen Ravela', chapter: 'VVISC IUCEE Student Chapter', email: '' };
     const social = map.social_links || { instagram: 'https://www.instagram.com/vvisc_vvitu/', instagram_handle: '@vvisc_vvitu' };
     const ann = map.announcement || { enabled: false, message: '' };
@@ -2174,7 +2174,7 @@
         const upserts = [
           { setting_key: 'registration_open', setting_value: { enabled: document.getElementById('ssRegEnabled').value === 'true', notice: document.getElementById('ssRegNotice').value.trim() }, is_public: true },
           { setting_key: 'announcement', setting_value: { enabled: document.getElementById('ssAnnEnabled').value === 'true', message: document.getElementById('ssAnnMsg').value.trim() }, is_public: true },
-          { setting_key: 'event_info', setting_value: { title: 'VYOMA 2K26', dates: document.getElementById('ssEventDates').value.trim(), venue: 'VVITU' }, is_public: true },
+          { setting_key: 'event_info', setting_value: { title: 'VYOMA 2K27', dates: document.getElementById('ssEventDates').value.trim(), venue: 'VVITU' }, is_public: true },
           { setting_key: 'registration_deadline', setting_value: { label: document.getElementById('ssDeadlineLabel').value.trim(), deadline: deadline.deadline || '' }, is_public: true },
           { setting_key: 'contact_info', setting_value: { faculty_coordinator: document.getElementById('ssCoord').value.trim(), chapter: 'VVISC IUCEE Student Chapter', email: window.VyomaSupabase.sanitizeEmail(document.getElementById('ssContactEmail').value) }, is_public: true },
           { setting_key: 'social_links', setting_value: { instagram: window.VyomaSupabase.sanitizeUrl(document.getElementById('ssInstaUrl').value), instagram_handle: document.getElementById('ssInstaHandle').value.trim() }, is_public: true },

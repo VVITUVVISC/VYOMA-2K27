@@ -1,4 +1,4 @@
-# VYOMA 2K26 — repaired website
+# VYOMA 2K27 — repaired website
 
 Extract the ZIP to a new folder. Keep your old folder as a backup. Open the new folder in VS Code and run Live Server on port 5500. Do not open the HTML with file://.
 

@@ -1,4 +1,4 @@
-# VYOMA 2K26 & VVISC 2026 — Supabase Backend Setup Guide
+# VYOMA 2K27 & VVISC 2026 — Supabase Backend Setup Guide
 
 **Supabase Project Dashboard:** `https://supabase.com/dashboard/project/mqbnoedmjvcjzeugbysi`  
 **Supabase API URL:** `https://mqbnoedmjvcjzeugbysi.supabase.co`
@@ -108,7 +108,7 @@ Optional Edge Function secrets (allowed browser origins + Resend confirmation em
 supabase secrets set ALLOWED_ORIGINS="https://your-production-domain.com,https://*.ngrok-free.app"
 
 # Optional: confirmation email delivery
-supabase secrets set RESEND_API_KEY="re_your_key" FROM_EMAIL="VYOMA 2K26 <noreply@yourdomain.com>"
+supabase secrets set RESEND_API_KEY="re_your_key" FROM_EMAIL="VYOMA 2K27 <noreply@yourdomain.com>"
 ```
 
 Local origins (`http://127.0.0.1:5500`, `http://localhost:5500`) are always permitted for preflight `OPTIONS` and `POST` requests. Confirmation emails are only reported as dispatched when `RESEND_API_KEY` + `FROM_EMAIL` are configured and Resend returns HTTP 2xx.

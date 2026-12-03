@@ -336,10 +336,10 @@
       return 'Registration backend upgrade required: run supabase/migrations/202612020003_vyoma_registration_fix.sql in your Supabase SQL Editor.';
     }
     if (code === 'DUPLICATE_REGISTRATION' || code === '23505' || lower.includes('already registered')) {
-      return 'This email address is already registered for VYOMA 2K26.';
+      return 'This email address is already registered for VYOMA 2K27.';
     }
     if (code === 'REGISTRATION_CLOSED' || lower.includes('currently closed') || lower.includes('deadline has passed')) {
-      return msg || 'Registrations for VYOMA 2K26 are currently closed.';
+      return msg || 'Registrations for VYOMA 2K27 are currently closed.';
     }
     if (code === 'RATE_LIMITED' || status === 429 || lower.includes('wait a moment') || lower.includes('too many')) {
       return msg || 'Too many registration attempts. Please wait a minute before trying again.';
@@ -479,12 +479,12 @@
     approved: {
       label: 'Approved',
       tone: 'approved',
-      description: 'Congratulations! Your VYOMA 2K26 registration has been approved.'
+      description: 'Congratulations! Your VYOMA 2K27 registration has been approved.'
     },
     confirmed: {
       label: 'Approved',
       tone: 'approved',
-      description: 'Congratulations! Your VYOMA 2K26 registration has been approved.'
+      description: 'Congratulations! Your VYOMA 2K27 registration has been approved.'
     },
     rejected: {
       label: 'Rejected',

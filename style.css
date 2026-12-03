@@ -1802,10 +1802,11 @@ p {
   animation: orbitalSpinCCW 54s linear infinite;
 }
 
-/* Layer 7: Stationary Razor-Sharp Original VYOMA 2K26 Title Cutout */
+/* Layer 7: Legacy cutout suppressed cleanly so updated VYOMA 2K27 video frame remains primary */
 .hero-title-cutout {
   z-index: 7;
-  opacity: 1;
+  opacity: 0;
+  visibility: hidden;
 }
 
 .hero-video {
@@ -1815,8 +1816,9 @@ p {
 }
 
 .hero-video.is-finished {
-  opacity: 0;
-  visibility: hidden;
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
 }
 
 /* Subtle bottom-edge blend only at the very bottom where hero meets strip */
@@ -1836,7 +1838,7 @@ p {
   height: 9vh;
 }
 
-/* Revealed Hero Content — Positioned below embedded 2K26 title */
+/* Revealed Hero Content — Positioned below embedded 2K27 title */
 .hero-content {
   position: absolute;
   left: 0;
@@ -2536,7 +2538,7 @@ footer {
 }
 
 /* ==========================================================================
-   Responsive — Tablets & Portrait Viewports (Preserve full VYOMA 2K26 title)
+   Responsive — Tablets & Portrait Viewports (Preserve full VYOMA 2K27 title)
    ========================================================================== */
 @media (max-aspect-ratio: 11/10) {
   .hero {
@@ -3856,7 +3858,7 @@ footer {
   line-height: 1.2;
 }
 
-/* Milestone 06 — Grand VYOMA 2K26 Finale */
+/* Milestone 06 — Grand VYOMA 2K27 Finale */
 .vyoma-finale {
   position: relative;
   min-height: 100svh;
@@ -3938,6 +3940,26 @@ footer {
 .milestone-tag--finale {
   border-color: rgba(232, 195, 139, 0.56);
   background: rgba(16, 12, 34, 0.72);
+  color: #E8C38B;
+}
+
+.vyoma-finale__title {
+  margin: 6px 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(44px, 7.6vw, 94px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f8f6ff;
+  text-shadow: 0 8px 36px rgba(139, 92, 246, 0.45), 0 0 28px rgba(232, 195, 139, 0.25);
+}
+
+.vyoma-finale__title span {
+  display: block;
+  font-size: clamp(22px, 3.2vw, 38px);
+  letter-spacing: 0.34em;
+  margin-top: 8px;
   color: #E8C38B;
 }
 

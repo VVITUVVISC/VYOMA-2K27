@@ -1,4 +1,4 @@
-# VYOMA 2K26 — Official Event Website & Supabase Platform
+# VYOMA 2K27 — Official Event Website & Supabase Platform
 
 Static multi-page web platform powered by GSAP, HTML5 Canvas cosmic animations, and Supabase (`https://mqbnoedmjvcjzeugbysi.supabase.co`).
 
@@ -7,7 +7,7 @@ Static multi-page web platform powered by GSAP, HTML5 Canvas cosmic animations, 
 - `index.html` — Cinematic hero video entrance, live multi-layer starfield, mission countdown, Track 01 (*Dune to Dawn*), Track 02 (*Alchemy*)
 - `tracks.html` — Track deep dive
 - `challenges.html` — Searchable challenge bank
-- `events.html` — VVISC 2026 annual scroll-driven journey + December VYOMA 2K26 finale + dynamic VVISC Team Showcase (*Office Bearers* & *Team Leads*)
+- `events.html` — VVISC 2026 annual scroll-driven journey + December VYOMA 2K27 finale + dynamic VVISC Team Showcase (*Office Bearers* & *Team Leads*)
 - `experience.html` — Legacy route redirecting automatically to `events.html`
 - `track-registration.html` — Privacy-protected Registration Status tracker
 - `register.html` — Supabase-connected participant & team registration + Contact VVISC form

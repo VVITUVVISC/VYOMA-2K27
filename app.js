@@ -4,7 +4,7 @@
   document.documentElement.classList.add('js');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const SESSION_INTRO_KEY = 'vyoma2k26_intro_seen';
+  const SESSION_INTRO_KEY = 'vyoma2k27_intro_seen';
 
   /* ========================================================================
      1. Cosmic Orbital Navigation System (Shared Across All Pages)
@@ -33,7 +33,7 @@
       statusLink.className = 'hud-check-status';
       statusLink.id = 'globalCheckStatusBtn';
       statusLink.href = 'track-registration.html';
-      statusLink.setAttribute('aria-label', 'Check your VYOMA 2K26 registration status');
+      statusLink.setAttribute('aria-label', 'Check your VYOMA 2K27 registration status');
       statusLink.innerHTML = '<span>Check Status</span><span aria-hidden="true">↗</span>';
       hud.insertBefore(statusLink, regPill);
     }
@@ -183,7 +183,7 @@
 
       overlay.innerHTML = `
         <div class="orbital-telemetry" aria-hidden="true">
-          <span>VYOMA 2K26 · ORBITAL NAVIGATION</span>
+          <span>VYOMA 2K27 · ORBITAL NAVIGATION</span>
           <strong>↑ ↓ PREVIEW &nbsp;·&nbsp; CLICK OR ENTER TO TRAVEL &nbsp;·&nbsp; ESC CLOSE</strong>
         </div>
         <div class="orbital-stage" id="orbitalStage">
@@ -1372,13 +1372,31 @@
       heroContent.setAttribute('aria-hidden', 'true');
     }
 
+    function seekVideoToEndFrame() {
+      const holdFinal = () => {
+        try {
+          if (Number.isFinite(heroVideo.duration) && heroVideo.duration > 0.1) {
+            heroVideo.currentTime = Math.max(0, heroVideo.duration - 0.04);
+          }
+        } catch (_) {}
+      };
+      if (heroVideo.readyState >= 1) {
+        holdFinal();
+      } else {
+        heroVideo.addEventListener('loadedmetadata', holdFinal, { once: true });
+      }
+    }
+
     function swapVideoToPoster() {
       const applySwap = () => {
+        heroVideo.pause();
         heroVideo.classList.add('is-finished');
         cosmicController.activate();
       };
 
-      if (heroPoster.complete && heroPoster.naturalWidth > 0) {
+      if (heroVideo.readyState >= 2) {
+        applySwap();
+      } else if (heroPoster.complete && heroPoster.naturalWidth > 0) {
         applySwap();
       } else {
         heroPoster.addEventListener('load', applySwap, { once: true });
@@ -1443,6 +1461,7 @@
 
     if (prefersReducedMotion.matches || alreadySeenInSession) {
       heroVideo.pause();
+      seekVideoToEndFrame();
       introFinished = true;
       heroVideo.classList.add('is-finished');
       cosmicController.activate();
@@ -1489,6 +1508,7 @@
         }
         hideHeroContent();
         heroVideo.pause();
+        if (heroVideo.readyState === 0) heroVideo.load();
         heroVideo.currentTime = 0;
         tryStartPlayback();
       });
@@ -1908,7 +1928,7 @@
             registrationsOpen = false;
             if (regStatusNotice) {
               regStatusNotice.textContent =
-                settings.registration_open.notice || 'Registrations for VYOMA 2K26 are currently closed.';
+                settings.registration_open.notice || 'Registrations for VYOMA 2K27 are currently closed.';
               regStatusNotice.hidden = false;
             }
             if (regSubmitBtn) {
@@ -1953,7 +1973,7 @@
       clearRegError();
 
       if (!registrationsOpen) {
-        showRegError('Registrations for VYOMA 2K26 are currently closed.');
+        showRegError('Registrations for VYOMA 2K27 are currently closed.');
         return;
       }
 
@@ -2211,7 +2231,7 @@
       const stages = [
         { title: 'Registration Submitted', sub: 'Entry received' },
         { title: 'Under Review', sub: 'Committee evaluation' },
-        { title: 'Approved', sub: 'Confirmed for VYOMA 2K26' }
+        { title: 'Approved', sub: 'Confirmed for VYOMA 2K27' }
       ];
 
       return `

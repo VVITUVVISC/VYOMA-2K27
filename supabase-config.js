@@ -1,4 +1,4 @@
-// Shared Public Supabase Configuration for VYOMA 2K26
+// Shared Public Supabase Configuration for VYOMA 2K27
 // Project Dashboard: https://supabase.com/dashboard/project/mqbnoedmjvcjzeugbysi
 // SECURITY: Replace SUPABASE_PUBLISHABLE_KEY with your project's public Publishable Key
 // (or legacy anon key). NEVER place service_role or secret keys in frontend code.

@@ -1,11 +1,19 @@
--- VYOMA 2K26 Date Update Migration: 22–24 January 2027 (Idempotent & Non-Destructive)
+-- VYOMA 2K27 Branding & Date Update Migration: 22–24 January 2027 (Idempotent & Non-Destructive)
 BEGIN;
 
 UPDATE public.site_settings
-SET setting_value = jsonb_set(setting_value, '{dates}', '"22\u201324 January 2027"'::jsonb),
+SET setting_value = jsonb_set(
+      jsonb_set(setting_value, '{title}', '"VYOMA 2K27"'::jsonb),
+      '{dates}', '"22\u201324 January 2027"'::jsonb
+    ),
     updated_at = now()
-WHERE setting_key = 'event_info'
-  AND COALESCE(setting_value->>'dates', '') ILIKE '%December%';
+WHERE setting_key = 'event_info';
+
+UPDATE public.site_settings
+SET setting_value = jsonb_set(setting_value, '{notice}', '"Registrations open for VYOMA 2K27."'::jsonb),
+    updated_at = now()
+WHERE setting_key = 'registration_open'
+  AND COALESCE(setting_value->>'notice', '') ILIKE '%VYOMA 2K26%';
 
 UPDATE public.site_settings
 SET setting_value = jsonb_set(
@@ -20,9 +28,11 @@ WHERE setting_key = 'registration_deadline'
   );
 
 UPDATE public.events
-SET milestone_label = '06 — 22–24 JANUARY 2027',
+SET event_name = 'VYOMA 2K27 Regional Ideathon',
+    milestone_label = '06 — 22–24 JANUARY 2027',
     event_date = DATE '2027-01-22',
+    description = 'VYOMA 2K27 · Regional Ideathon · Where Ideas Rise Beyond Boundaries',
     updated_at = now()
-WHERE milestone_label ILIKE '%DECEMBER%';
+WHERE milestone_label ILIKE '%DECEMBER%' OR event_name ILIKE '%VYOMA 2K26%';
 
 COMMIT;

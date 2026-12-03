@@ -3,7 +3,7 @@
 //   supabase functions deploy register-participant --no-verify-jwt
 // Optional secrets:
 //   supabase secrets set ALLOWED_ORIGINS="https://your-production-domain.com,https://*.ngrok-free.app"
-//   supabase secrets set RESEND_API_KEY="re_..." FROM_EMAIL="VYOMA 2K26 <noreply@yourdomain.com>"
+//   supabase secrets set RESEND_API_KEY="re_..." FROM_EMAIL="VYOMA 2K27 <noreply@yourdomain.com>"
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -273,10 +273,10 @@ Deno.serve(async (req: Request) => {
           body: JSON.stringify({
             from: fromEmail,
             to: [email],
-            subject: `VYOMA 2K26 Registration Confirmed — ${data.registration_number}`,
+            subject: `VYOMA 2K27 Registration Confirmed — ${data.registration_number}`,
             text:
               `REGISTRATION SUCCESSFUL\n\n` +
-              `Welcome to the VYOMA 2K26 journey.\n\n` +
+              `Welcome to the VYOMA 2K27 journey.\n\n` +
               `Registration ID: ${data.registration_number}\n` +
               `Participant / Lead: ${data.participant_name}\n` +
               (data.team_name ? `Team Name: ${data.team_name}\n` : '') +
