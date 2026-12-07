@@ -839,31 +839,6 @@
     <section class="team-showcase" id="teamShowcase" aria-label="Meet Our Team — VVISC">
       <div class="team-showcase__atmosphere" aria-hidden="true"></div>
 
-      <div class="team-showcase__conduit" aria-hidden="true">
-        <svg viewBox="0 0 800 130" fill="none" preserveAspectRatio="xMidYMid meet">
-          <path
-            id="teamConduitPath"
-            d="M400,2 C400,48 400,48 400,72 C340,72 220,76 140,118 M400,72 C460,72 580,76 660,118 M400,72 L400,124"
-            stroke="url(#teamConduitGrad)"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-dasharray="5 6"
-          />
-          <circle class="tc-node tc-node--root" cx="400" cy="8" r="4.5" fill="var(--gold-contrast)"/>
-          <circle class="tc-node tc-node--hub" cx="400" cy="72" r="7" stroke="var(--gold-contrast)" stroke-width="1.6" fill="var(--bg-main)"/>
-          <circle class="tc-node" cx="140" cy="118" r="4" fill="var(--purple-cosmic)"/>
-          <circle class="tc-node" cx="400" cy="124" r="4" fill="var(--gold-contrast)"/>
-          <circle class="tc-node" cx="660" cy="118" r="4" fill="var(--electric-blue)"/>
-          <defs>
-            <linearGradient id="teamConduitGrad" x1="140" y1="2" x2="660" y2="124" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#8B5CF6" stop-opacity="0.7"/>
-              <stop offset="0.5" stop-color="#E8C38B"/>
-              <stop offset="1" stop-color="#60A5FA" stop-opacity="0.7"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-
       <div class="team-showcase__inner">
         <header class="team-showcase__header"><img class="chapter-logo" src="assets/vvisc-logo.webp" alt="VVISC logo" width="80" height="80">
           <div class="eyebrow team-reveal-item">THE PEOPLE BEHIND THE IMPACT</div>
@@ -872,35 +847,71 @@
           <p class="team-showcase__motto team-reveal-item">United by Ideas. Driven by Impact.</p>
         </header>
 
-        <!-- Category 1: VVISC Office Bearers -->
-        <div class="team-group" id="officeBearersSection">
-          <div class="team-group__head">
-            <div>
-              <span class="team-group__tag">LEADERSHIP CONSTELLATION</span>
-              <h3>VVISC Office Bearers</h3>
-            </div>
-            <span class="team-group__count" id="officeBearersCount" aria-live="polite"></span>
+        <!-- Category 1: VVISC Office Bearers — The Leadership Constellation -->
+        <div class="team-group team-group--bearers" id="officeBearersSection">
+          <div class="team-group__head team-group__head--centered">
+            <span class="team-group__tag">LEADERSHIP CONSTELLATION</span>
+            <h3>VVISC Office Bearers</h3>
+          </div>
+
+          <div class="constellation-track" id="constellationTrack" aria-hidden="true">
+            <svg viewBox="0 0 1000 36" fill="none" preserveAspectRatio="none">
+              <line class="constellation-line-bg" x1="125" y1="18" x2="875" y2="18" stroke="rgba(232,195,139,0.2)" stroke-width="1.5" stroke-dasharray="4 6"/>
+              <line class="constellation-line-active" x1="125" y1="18" x2="875" y2="18" stroke="url(#constellationGoldGrad)" stroke-width="2" stroke-linecap="round"/>
+              <circle class="constellation-node" data-node="0" cx="125" cy="18" r="5"/>
+              <circle class="constellation-node" data-node="1" cx="375" cy="18" r="5"/>
+              <circle class="constellation-node" data-node="2" cx="625" cy="18" r="5"/>
+              <circle class="constellation-node" data-node="3" cx="875" cy="18" r="5"/>
+              <defs>
+                <linearGradient id="constellationGoldGrad" x1="125" y1="18" x2="875" y2="18" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#E8C38B" stop-opacity="0.35"/>
+                  <stop offset="50%" stop-color="#FFE0A3"/>
+                  <stop offset="100%" stop-color="#E8C38B" stop-opacity="0.35"/>
+                </linearGradient>
+              </defs>
+            </svg>
           </div>
 
           <div class="team-grid team-grid--bearers" id="officeBearersGrid" aria-live="polite">
-            <div class="team-skeleton" aria-hidden="true"></div>
-            <div class="team-skeleton" aria-hidden="true"></div>
-            <div class="team-skeleton" aria-hidden="true"></div>
+            <div class="team-skeleton team-skeleton--compact" aria-hidden="true"></div>
+            <div class="team-skeleton team-skeleton--compact" aria-hidden="true"></div>
+            <div class="team-skeleton team-skeleton--compact" aria-hidden="true"></div>
+            <div class="team-skeleton team-skeleton--compact" aria-hidden="true"></div>
           </div>
         </div>
 
-        <!-- Category 2: VVISC Team Leads (Grouped by Team / Department) -->
+        <!-- Category 2: VVISC Team Leads — The Orbital Network -->
         <div class="team-group team-group--leads" id="teamLeadsSection">
-          <div class="team-group__head">
-            <div>
-              <span class="team-group__tag">CHAPTER TEAMS &amp; DEPARTMENTS</span>
-              <h3>VVISC Team Leads</h3>
-            </div>
-            <span class="team-group__count" id="teamLeadsCount" aria-live="polite"></span>
+          <div class="team-group__head team-group__head--centered">
+            <span class="team-group__tag">ORBITAL NETWORK</span>
+            <h3>VVISC Team Leads</h3>
+            <p class="team-group__subtitle">The minds behind the mission.</p>
+            <p class="team-group__supporting">Meet the teams turning ideas into impact.</p>
           </div>
 
-          <div class="team-leads-groups" id="teamLeadsGroups" aria-live="polite">
-            <div class="team-grid team-grid--leads">
+          <div class="team-dept-filters" id="teamDeptFilters" role="tablist" aria-label="Filter VVISC Team Leads by department"></div>
+
+          <div class="team-network-stage" id="teamNetworkStage">
+            <svg class="network-backdrop-svg" viewBox="0 0 1000 320" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <path d="M120 80 L360 150 L640 120 L880 210 M240 245 L500 170 L770 250 M360 150 L500 65 L640 120" stroke="url(#orbitalNetworkGrad)" stroke-width="1.2" stroke-dasharray="5 6"/>
+              <circle class="network-node-dot" cx="120" cy="80" r="3.5"/>
+              <circle class="network-node-dot" cx="360" cy="150" r="4"/>
+              <circle class="network-node-dot" cx="500" cy="65" r="3.5"/>
+              <circle class="network-node-dot" cx="640" cy="120" r="4"/>
+              <circle class="network-node-dot" cx="880" cy="210" r="3.5"/>
+              <circle class="network-node-dot" cx="240" cy="245" r="3"/>
+              <circle class="network-node-dot" cx="500" cy="170" r="4.5"/>
+              <circle class="network-node-dot" cx="770" cy="250" r="3"/>
+              <defs>
+                <linearGradient id="orbitalNetworkGrad" x1="120" y1="65" x2="880" y2="250" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#8B5CF6" stop-opacity="0.5"/>
+                  <stop offset="0.5" stop-color="#E8C38B" stop-opacity="0.55"/>
+                  <stop offset="1" stop-color="#60A5FA" stop-opacity="0.5"/>
+                </linearGradient>
+              </defs>
+            </svg>
+
+            <div class="team-grid team-grid--leads" id="teamLeadsGrid" aria-live="polite">
               <div class="team-skeleton team-skeleton--compact" aria-hidden="true"></div>
               <div class="team-skeleton team-skeleton--compact" aria-hidden="true"></div>
             </div>

@@ -11,6 +11,7 @@
 2. Paste the full contents of `supabase/migrations/202612020001_vyoma_schema.sql` and click **Run** (if not already run).
 3. Run the non-destructive CMS & Admin Management upgrade migration: paste `supabase/migrations/202612020002_vyoma_cms_upgrade.sql` in a **New query** and click **Run**.
 4. Run the non-destructive Participant Registration backend fix migration: paste `supabase/migrations/202612020003_vyoma_registration_fix.sql` in a **New query** and click **Run**.
+5. Run the non-destructive Journey Multi-Image Gallery upgrade migration: paste `supabase/migrations/202612070001_vyoma_journey_gallery_upgrade.sql` in a **New query** and click **Run** (upgrades `event_gallery` with `slot_role`, repairs legacy comma-separated cover URLs into separate Primary/Secondary rows, and backfills single covers without duplication).
 5. Verify:
    - `pgcrypto` is installed in the `extensions` schema and `public.generate_vyoma_registration_number()` resolves `extensions.gen_random_bytes(2)` cleanly inside `SET search_path = public, pg_temp`.
    - `public.registrations.idempotency_key` column & unique index exist and `public.submit_vyoma_registration(...)` supports duplicate/idempotent protection without granting public `SELECT` access.

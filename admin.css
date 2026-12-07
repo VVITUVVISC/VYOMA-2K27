@@ -883,3 +883,64 @@
   .cms-media-widget [data-pane="external"] > div { flex-wrap: wrap; }
   .cms-source-tabs { flex-wrap: wrap; max-width: 100%; }
 }
+
+.cms-dual-media-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 820px) {
+  .cms-dual-media-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cms-media-slot-card {
+  padding: 14px;
+  border: 1px solid var(--border-metallic);
+  border-radius: 14px;
+  background: rgba(139, 92, 246, 0.04);
+  display: grid;
+  gap: 8px;
+}
+
+.cms-media-slot-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+
+.admin-slot-thumbs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.admin-media-card--draggable {
+  cursor: grab;
+  transition: transform 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.admin-media-card--draggable.is-dragging {
+  opacity: 0.45;
+  transform: scale(0.98);
+}
+
+.admin-media-card--draggable.is-drop-target {
+  border-color: var(--gold-contrast, #E8C38B);
+  box-shadow: 0 0 0 2px rgba(232, 195, 139, 0.35);
+}
+
+.admin-preview-box .team-card__dept-badge {
+  display: inline-flex;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  background: rgba(139, 92, 246, 0.14);
+  margin-bottom: 8px;
+}

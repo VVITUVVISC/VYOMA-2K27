@@ -125,6 +125,14 @@
 
     const res = await run(payload);
     if (res.error && ['PGRST204', '42703'].includes(res.error.code)) {
+      const errText = String(res.error.message || res.error.details || '');
+      if (Object.prototype.hasOwnProperty.call(payload, 'slot_role') && errText.includes('slot_role')) {
+        const stripped = { ...payload };
+        delete stripped.slot_role;
+        const retryRes = await run(stripped);
+        if (retryRes.error) throw retryRes.error;
+        return retryRes;
+      }
       throw new Error('CMS database upgrade required: run migration 202612020002_vyoma_cms_upgrade.sql. No changes were saved.');
     }
     if (res.error) throw res.error;
@@ -928,6 +936,51 @@
     else bindMediaLibraryTabEvents(events, allPhotos, allTeam);
   }
 
+  function pickPrimaryAndSecondaryPhotos(ev, evPhotos = []) {
+    const sorted = [...evPhotos].sort((a, b) => {
+      const rank = (p) => (p.slot_role === 'primary' || p.is_cover ? 0 : p.slot_role === 'secondary' ? 1 : 2);
+      const ra = rank(a);
+      const rb = rank(b);
+      if (ra !== rb) return ra - rb;
+      return Number(a.display_order || 999) - Number(b.display_order || 999);
+    });
+    const resolved = window.VyomaSupabase.resolveEventGalleryItems({ ...ev, gallery: sorted });
+    const primaryRow = sorted.find((p) => p.slot_role === 'primary' || p.is_cover) || sorted[0] || null;
+    const secondaryRow = sorted.find((p) => p.id !== primaryRow?.id && (p.slot_role === 'secondary' || !p.is_cover)) || null;
+    const pItem = resolved[0] || null;
+    const sItem = resolved[1] || null;
+    return { sorted, resolved, primaryRow, secondaryRow, primaryItem: pItem, secondaryItem: sItem };
+  }
+
+  async function resolveWidgetMediaUpload(root, widget, urlInputId, existingRecord, bucket, folder, label) {
+    const imgState = widget.getState();
+    let mediaPath = imgState.removed ? null : (existingRecord?.path || null);
+    let mediaUrl = imgState.removed ? null : (existingRecord?.url || null);
+    let sourceType = existingRecord?.sourceType || 'upload';
+
+    if (imgState.sourceType === 'upload' && imgState.files[0]) {
+      widget.setProgress(8, `Compressing & uploading ${label}…`);
+      mediaPath = await window.VyomaSupabase.uploadStorageImage(bucket, imgState.files[0], folder, (pct) => {
+        widget.setProgress(pct, `Uploading ${label}… ${pct}%`);
+      });
+      mediaUrl = null;
+      sourceType = 'upload';
+    } else if (imgState.sourceType === 'external') {
+      const rawUrl = root.querySelector(`#${urlInputId}`).value.trim();
+      if (rawUrl) {
+        const verified = imgState.externalVerified ? imgState.externalUrl : await widget.verifyExternalUrl(false);
+        if (!verified) throw new Error(`Load and verify the external URL for ${label} before saving.`);
+        mediaUrl = verified;
+        mediaPath = null;
+        sourceType = 'external';
+      } else {
+        mediaUrl = null;
+        mediaPath = null;
+      }
+    }
+    return { mediaPath, mediaUrl, sourceType, removed: Boolean(imgState.removed) };
+  }
+
   function renderJourneyTabHtml(events, allPhotos) {
     const milestoneKeys = [...new Set(events.map((e) => parseMilestoneIndex(e.milestone_label)).filter(Boolean))].sort();
     const visibleEvents = cmsMilestoneFilter === 'all'
@@ -938,8 +991,8 @@
       <section class="admin-panel">
         <div class="admin-panel__head">
           <div>
-            <h3>VVISC 2026 Journey Milestones (${visibleEvents.length})</h3>
-            <p style="font-size:12.5px; color:var(--text-secondary); margin:4px 0 0;">Each milestone supports cover photos, multi-image galleries, external image URLs, and live card previews.</p>
+            <h3>VVISC Journey Milestones (${visibleEvents.length})</h3>
+            <p style="font-size:12.5px; color:var(--text-secondary); margin:4px 0 0;">Independent Primary (Image 1), Secondary (Image 2), extra gallery photos, drag-and-drop ordering, and live card previews.</p>
           </div>
           <button class="pill primary" type="button" id="addEventBtn">+ Add Journey Event</button>
         </div>
@@ -956,12 +1009,13 @@
           visibleEvents.length === 0
             ? '<div class="admin-empty">No journey milestones found for this filter.</div>'
             : `<div class="admin-table-wrap"><table class="admin-table">
-                <thead><tr><th>Order</th><th>Milestone</th><th>Event &amp; Highlights</th><th>Cover &amp; Gallery</th><th>Status</th><th>Actions</th></tr></thead>
+                <thead><tr><th>Order</th><th>Milestone</th><th>Event &amp; Highlights</th><th>Primary, Secondary &amp; Gallery</th><th>Status</th><th>Actions</th></tr></thead>
                 <tbody>
                   ${visibleEvents.map((ev) => {
                     const evPhotos = allPhotos.filter((p) => p.event_id === ev.id);
-                    const coverUrl = window.VyomaSupabase.resolveRecordImage('event-photos', ev, { pathField: 'cover_image_path', urlField: 'cover_image_url' })
-                      || (evPhotos[0] ? window.VyomaSupabase.resolveRecordImage('event-photos', evPhotos[0], { pathField: 'image_path', urlField: 'image_url' }) : '');
+                    const { resolved } = pickPrimaryAndSecondaryPhotos(ev, evPhotos);
+                    const img1 = resolved[0]?.url || '';
+                    const img2 = resolved[1]?.url || '';
                     const globalIdx = events.findIndex((x) => x.id === ev.id);
                     return `
                     <tr>
@@ -974,7 +1028,7 @@
                       </td>
                       <td>
                         <span class="admin-badge" style="border-color:${esc(ev.accent_color || '#E8C38B')};">${esc(ev.milestone_label)}</span>
-                        <br><small style="color:var(--text-secondary);">${esc(ev.event_date || '2026')}</small>
+                        <br><small style="color:var(--text-secondary);">${esc(ev.event_date || 'VVISC')}</small>
                       </td>
                       <td>
                         <strong>${esc(ev.event_name)}</strong>
@@ -982,9 +1036,12 @@
                         <br><small style="color:var(--text-secondary)">${esc(ev.short_description || ev.description || '')}</small>
                       </td>
                       <td>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                          ${coverUrl ? `<img src="${esc(coverUrl)}" alt="" style="width:52px;height:38px;border-radius:6px;object-fit:cover;">` : '<span style="width:52px;height:38px;border-radius:6px;background:var(--bg-secondary);display:inline-grid;place-items:center;font-size:11px;">No Img</span>'}
-                          <button class="admin-btn-sm" type="button" data-ev-gallery="${esc(ev.id)}">Gallery (${evPhotos.length})</button>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                          <div class="admin-slot-thumbs">
+                            ${img1 ? `<img src="${esc(img1)}" alt="Image 1" title="Primary Image (1)" style="width:48px;height:36px;border-radius:6px;object-fit:cover;border:1px solid rgba(232,195,139,0.5);">` : '<span title="No Image 1" style="width:48px;height:36px;border-radius:6px;background:var(--bg-secondary);display:inline-grid;place-items:center;font-size:10px;">1: —</span>'}
+                            ${img2 ? `<img src="${esc(img2)}" alt="Image 2" title="Secondary Image (2)" style="width:48px;height:36px;border-radius:6px;object-fit:cover;border:1px solid rgba(139,92,246,0.5);">` : '<span title="No Image 2" style="width:48px;height:36px;border-radius:6px;background:var(--bg-secondary);display:inline-grid;place-items:center;font-size:10px;">2: —</span>'}
+                          </div>
+                          <button class="admin-btn-sm" type="button" data-ev-gallery="${esc(ev.id)}">Gallery (${resolved.length})</button>
                         </div>
                       </td>
                       <td>
@@ -1015,10 +1072,13 @@
       });
     });
 
-    document.getElementById('addEventBtn').addEventListener('click', () => openEventEditor(null, events.length + 1));
+    document.getElementById('addEventBtn').addEventListener('click', () => openEventEditor(null, events.length + 1, []));
 
     viewContainer.querySelectorAll('[data-edit-ev]').forEach((b) => {
-      b.addEventListener('click', () => openEventEditor(events.find((x) => x.id === b.dataset.editEv)));
+      b.addEventListener('click', () => {
+        const ev = events.find((x) => x.id === b.dataset.editEv);
+        if (ev) openEventEditor(ev, ev.display_order, allPhotos.filter((p) => p.event_id === ev.id));
+      });
     });
 
     viewContainer.querySelectorAll('[data-ev-gallery]').forEach((b) => {
@@ -1078,7 +1138,8 @@
     });
   }
 
-  function openEventEditor(existing = null, defaultOrder = 1) {
+  function openEventEditor(existing = null, defaultOrder = 1, evPhotos = []) {
+    const sb = window.VyomaSupabase.requireClient();
     const ev = existing || {
       event_name: '',
       milestone_label: cmsMilestoneFilter !== 'all' ? `${cmsMilestoneFilter} — NEW` : '',
@@ -1095,8 +1156,12 @@
       display_order: defaultOrder,
       is_published: true
     };
-    const initialCoverUrl = window.VyomaSupabase.resolveRecordImage('event-photos', ev, { pathField: 'cover_image_path', urlField: 'cover_image_url' });
-    const initialCoverSource = ev.cover_image_source_type || (ev.cover_image_url && !ev.cover_image_path ? 'external' : 'upload');
+    const { primaryRow, secondaryRow, primaryItem, secondaryItem, resolved } = pickPrimaryAndSecondaryPhotos(ev, evPhotos);
+    const img1Url = primaryItem?.url || '';
+    const img1Src = primaryRow?.source_type || (img1Url && !primaryRow?.image_path && !ev.cover_image_path ? 'external' : (ev.cover_image_source_type || 'upload'));
+    const img2Url = secondaryItem?.url || '';
+    const img2Src = secondaryRow?.source_type || (img2Url && !secondaryRow?.image_path ? 'external' : 'upload');
+    const extraCount = Math.max(0, resolved.length - 2);
 
     openModal(
       existing ? `Edit Milestone · ${ev.event_name}` : 'Add Journey Event Milestone',
@@ -1116,16 +1181,53 @@
         </div>
         <div class="reg-field"><label>Short Description / Tags (separate with ·)</label><input class="reg-input" id="evShortDesc" value="${esc(ev.short_description || ev.description || '')}" placeholder="AI Prototyping · Team Ideation · Campus Showcase"></div>
         <div class="reg-field"><label>Detailed Description</label><textarea class="reg-input" id="evDetailDesc" rows="3" placeholder="Full narrative shown on expanded views…">${esc(ev.detailed_description || ev.description || '')}</textarea></div>
-        ${createImageSourceMarkup('evCover', { initialUrl: initialCoverUrl, initialSource: initialCoverSource, title: 'Event Cover Photograph' })}
-        <div style="display:flex; justify-content:flex-end; gap:10px;">
-          <button class="pill" type="button" id="evCancelBtn">Cancel</button>
-          <button class="pill primary" type="submit" id="evSaveBtn">Save Event</button>
+
+        <div class="cms-dual-media-grid">
+          <div class="cms-media-slot-card">
+            <div class="cms-media-slot-head">
+              <span class="admin-badge" style="border-color:rgba(232,195,139,0.55); color:#E8C38B;">Primary Image — Image 1</span>
+              <small style="color:var(--text-secondary);">Main featured photograph (never overwrites Image 2)</small>
+            </div>
+            ${createImageSourceMarkup('evImg1', { initialUrl: img1Url, initialSource: img1Src, title: 'Primary Image (Image 1)' })}
+            <div class="reg-grid" style="margin-top:10px;">
+              <div class="reg-field"><label>Image 1 Caption</label><input class="reg-input" id="evImg1Caption" value="${esc(primaryItem?.caption || '')}" placeholder="Main milestone caption"></div>
+              <div class="reg-field"><label>Image 1 Alt Text</label><input class="reg-input" id="evImg1Alt" value="${esc(primaryItem?.alt || '')}" placeholder="Descriptive accessibility text"></div>
+            </div>
+          </div>
+
+          <div class="cms-media-slot-card">
+            <div class="cms-media-slot-head">
+              <span class="admin-badge" style="border-color:rgba(139,92,246,0.55); color:#C4B5FD;">Secondary Image — Image 2</span>
+              <small style="color:var(--text-secondary);">Optional layered highlight (leave blank for single-photo layout)</small>
+            </div>
+            ${createImageSourceMarkup('evImg2', { initialUrl: img2Url, initialSource: img2Src, title: 'Secondary Image (Image 2)' })}
+            <div class="reg-grid" style="margin-top:10px;">
+              <div class="reg-field"><label>Image 2 Caption</label><input class="reg-input" id="evImg2Caption" value="${esc(secondaryItem?.caption || '')}" placeholder="Secondary photo caption"></div>
+              <div class="reg-field"><label>Image 2 Alt Text</label><input class="reg-input" id="evImg2Alt" value="${esc(secondaryItem?.alt || '')}" placeholder="Descriptive accessibility text"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div>
+            ${existing ? `<button class="pill" type="button" id="evOpenExtraGalleryBtn">Manage All / Reorder Gallery (${resolved.length}${extraCount ? ` · +${extraCount} extra` : ''})</button>` : '<small style="color:var(--text-secondary);">Save milestone first to upload extra 3+ gallery photos.</small>'}
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="pill" type="button" id="evCancelBtn">Cancel</button>
+            <button class="pill primary" type="submit" id="evSaveBtn">Save &amp; Publish Event</button>
+          </div>
         </div>
       </form>
       `,
       (root) => {
-        const coverWidget = bindImageSourceWidget(root, 'evCover', { initialUrl: initialCoverUrl, initialSource: initialCoverSource });
+        const img1Widget = bindImageSourceWidget(root, 'evImg1', { initialUrl: img1Url, initialSource: img1Src });
+        const img2Widget = bindImageSourceWidget(root, 'evImg2', { initialUrl: img2Url, initialSource: img2Src });
+
         root.querySelector('#evCancelBtn').addEventListener('click', () => closeModal(false));
+        const extraBtn = root.querySelector('#evOpenExtraGalleryBtn');
+        if (extraBtn && existing) {
+          extraBtn.addEventListener('click', () => openEventGalleryModal(ev, evPhotos));
+        }
 
         root.querySelector('#evEditorForm').addEventListener('submit', async (e) => {
           e.preventDefault();
@@ -1133,38 +1235,29 @@
           btn.disabled = true;
           btn.textContent = 'Saving…';
           try {
-            const imgState = coverWidget.getState();
-            let coverPath = imgState.removed ? null : (ev.cover_image_path || null);
-            let coverUrl = imgState.removed ? null : (ev.cover_image_url || null);
-            let coverType = ev.cover_image_source_type || 'upload';
+            const existing1 = primaryItem
+              ? { path: primaryRow?.image_path || ev.cover_image_path || null, url: primaryRow?.image_url || primaryItem.url || null, sourceType: img1Src }
+              : null;
+            const existing2 = secondaryItem
+              ? { path: secondaryRow?.image_path || null, url: secondaryRow?.image_url || secondaryItem.url || null, sourceType: img2Src }
+              : null;
 
-            if (imgState.sourceType === 'upload' && imgState.files[0]) {
-              coverWidget.setProgress(8, 'Compressing & uploading cover…');
-              const uploadedPath = await window.VyomaSupabase.uploadStorageImage('event-photos', imgState.files[0], 'covers', (pct) => {
-                coverWidget.setProgress(pct, `Uploading cover… ${pct}%`);
-              });
-              // Keep previous media until explicitly cleaned up.
-              coverPath = uploadedPath;
-              coverUrl = null;
-              coverType = 'upload';
-            } else if (imgState.sourceType === 'external') {
-              const rawUrl = root.querySelector('#evCoverUrlInput').value.trim();
-              if (rawUrl) {
-                const verified = imgState.externalVerified ? imgState.externalUrl : await coverWidget.verifyExternalUrl(false);
-                if (!verified) throw new Error('Load and verify the external cover image URL before saving.');
-                coverUrl = verified;
-                coverPath = null;
-                coverType = 'external';
-              } else {
-                coverUrl = null;
-                coverPath = null;
-              }
-            }
+            const up1 = await resolveWidgetMediaUpload(root, img1Widget, 'evImg1UrlInput', existing1, 'event-photos', 'covers', 'Image 1 (Primary)');
+            const up2 = await resolveWidgetMediaUpload(root, img2Widget, 'evImg2UrlInput', existing2, 'event-photos', 'secondary', 'Image 2 (Secondary)');
+
+            // Image 1 keeps its own clean path/url in upload mode (don't accidentally persist external fallback URL if uploaded)
+            const img1Path = up1.removed ? null : (up1.sourceType === 'upload' ? (up1.mediaPath || existing1?.path || null) : null);
+            const img1ExtUrl = up1.removed ? null : (up1.sourceType === 'external' ? up1.mediaUrl : null);
+            const img2Path = up2.removed ? null : (up2.sourceType === 'upload' ? (up2.mediaPath || existing2?.path || null) : null);
+            const img2ExtUrl = up2.removed ? null : (up2.sourceType === 'external' ? up2.mediaUrl : null);
 
             const shortD = root.querySelector('#evShortDesc').value.trim();
             const detailD = root.querySelector('#evDetailDesc').value.trim();
+            const evName = root.querySelector('#evName').value.trim();
+            const isPub = Boolean(root.querySelector('#evPub').checked);
+
             const payload = {
-              event_name: root.querySelector('#evName').value.trim(),
+              event_name: evName,
               milestone_label: root.querySelector('#evLabel').value.trim(),
               event_category: root.querySelector('#evCategory').value.trim() || null,
               highlight_label: root.querySelector('#evHighlight').value.trim() || null,
@@ -1173,24 +1266,68 @@
               detailed_description: detailD || null,
               description: shortD || detailD || null,
               accent_color: root.querySelector('#evColor').value || '#E8C38B',
-              cover_image_path: coverPath,
-              cover_image_url: coverUrl,
-              cover_image_source_type: coverType,
+              cover_image_path: img1Path,
+              cover_image_url: img1ExtUrl,
+              cover_image_source_type: up1.sourceType,
               display_order: Number(root.querySelector('#evOrder').value || 0),
-              is_published: Boolean(root.querySelector('#evPub').checked)
+              is_published: isPub
             };
 
             const res = existing
               ? await saveCmsRecord('events', 'update', payload, 'id', ev.id)
               : await saveCmsRecord('events', 'insert', payload);
             if (res.error) throw res.error;
-            showToast('success', existing ? 'Journey milestone updated.' : 'Journey milestone created.');
+            const savedEv = res.data || ev;
+
+            // Synchronize Image 1 & Image 2 cleanly in event_gallery as independent rows
+            const syncSlot = async (row, hasMedia, pathVal, urlVal, srcType, capVal, altVal, role, orderNum, isCover) => {
+              if (!hasMedia) {
+                if (row?.id) {
+                  await sb.from('event_gallery').delete().eq('id', row.id);
+                }
+                return;
+              }
+              const rowPayload = {
+                event_id: savedEv.id,
+                image_path: pathVal,
+                image_url: urlVal,
+                source_type: srcType,
+                caption: capVal || (role === 'primary' ? evName : `${evName} Highlight`),
+                alt_text: altVal || capVal || `${evName} ${role} photograph`,
+                display_order: orderNum,
+                is_cover: isCover,
+                slot_role: role,
+                is_published: true
+              };
+              if (row?.id) {
+                await saveCmsRecord('event_gallery', 'update', rowPayload, 'id', row.id);
+              } else {
+                await saveCmsRecord('event_gallery', 'insert', rowPayload);
+              }
+            };
+
+            const has1 = Boolean(img1Path || img1ExtUrl) && !up1.removed;
+            const has2 = Boolean(img2Path || img2ExtUrl) && !up2.removed;
+            await syncSlot(
+              primaryRow, has1, img1Path, img1ExtUrl, up1.sourceType,
+              root.querySelector('#evImg1Caption').value.trim(),
+              root.querySelector('#evImg1Alt').value.trim(),
+              'primary', 1, true
+            );
+            await syncSlot(
+              secondaryRow, has2, img2Path, img2ExtUrl, up2.sourceType,
+              root.querySelector('#evImg2Caption').value.trim(),
+              root.querySelector('#evImg2Alt').value.trim(),
+              'secondary', 2, false
+            );
+
+            showToast('success', existing ? 'Journey milestone & photographs updated.' : 'Journey milestone created.');
             closeModal(true);
             await renderEventsCmsHub('journey');
           } catch (err) {
             showToast('error', err?.message || 'Error saving event.');
             btn.disabled = false;
-            btn.textContent = 'Save Event';
+            btn.textContent = 'Save & Publish Event';
           }
         });
       },
@@ -1199,8 +1336,7 @@
   }
 
   function openEventPreviewModal(ev, evPhotos) {
-    const cover = window.VyomaSupabase.resolveRecordImage('event-photos', ev, { pathField: 'cover_image_path', urlField: 'cover_image_url' });
-    const urls = [cover, ...evPhotos.map((p) => window.VyomaSupabase.resolveRecordImage('event-photos', p, { pathField: 'image_path', urlField: 'image_url' }))].filter(Boolean);
+    const { resolved } = pickPrimaryAndSecondaryPhotos(ev, evPhotos);
     openModal(
       `Preview · ${ev.milestone_label}`,
       `
@@ -1209,15 +1345,27 @@
         ${ev.highlight_label ? `<span class="admin-badge" style="margin-left:8px;">${esc(ev.highlight_label)}</span>` : ''}
         <h3 style="margin:12px 0 6px;">${esc(ev.event_name)}</h3>
         <p style="margin:0 0 12px; color:var(--text-secondary);">${esc(ev.detailed_description || ev.short_description || ev.description || '')}</p>
-        ${urls.length ? `<div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px;">
-          ${urls.map((u) => `<img src="${esc(u)}" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid var(--border-metallic);">`).join('')}
-        </div>` : '<p style="font-size:13px;color:var(--text-secondary);">No cover or gallery photographs uploaded yet.</p>'}
+        ${resolved.length ? `<div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px;">
+          ${resolved.map((it, i) => `
+            <figure style="margin:0;">
+              <img src="${esc(it.url)}" alt="${esc(it.alt || it.caption || '')}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid var(--border-metallic);">
+              <figcaption style="margin-top:4px; font-size:11.5px; color:var(--text-secondary);">${i === 0 ? 'Primary · ' : i === 1 ? 'Secondary · ' : `#${i + 1} · `}${esc(it.caption || 'Milestone photo')}</figcaption>
+            </figure>`).join('')}
+        </div>` : '<p style="font-size:13px;color:var(--text-secondary);">No cover or gallery photographs uploaded yet — renders clean text-only milestone.</p>'}
       </div>
       `
     );
   }
 
   function openEventGalleryModal(ev, evPhotos) {
+    const orderedPhotos = [...evPhotos].sort((a, b) => {
+      const rank = (p) => (p.slot_role === 'primary' || p.is_cover ? 0 : p.slot_role === 'secondary' ? 1 : 2);
+      const ra = rank(a);
+      const rb = rank(b);
+      if (ra !== rb) return ra - rb;
+      return Number(a.display_order || 999) - Number(b.display_order || 999);
+    });
+
     openModal(
       `Gallery · ${ev.milestone_label} — ${ev.event_name}`,
       `
@@ -1226,34 +1374,45 @@
           <strong>Add Photographs to ${esc(ev.event_name)}</strong>
           ${createImageSourceMarkup('egAdd', { multiple: true, title: 'Upload Multiple or Link External Image URL' })}
           <div class="reg-grid">
+            <div class="reg-field"><label>Slot Role</label>
+              <select class="reg-input" id="egSlotRole">
+                <option value="secondary" ${orderedPhotos.length === 1 ? 'selected' : ''}>Secondary (Image 2)</option>
+                <option value="primary" ${orderedPhotos.length === 0 ? 'selected' : ''}>Primary (Image 1)</option>
+                <option value="gallery" ${orderedPhotos.length >= 2 ? 'selected' : ''}>Additional Gallery Photo (3+)</option>
+              </select>
+            </div>
             <div class="reg-field"><label>Caption</label><input class="reg-input" id="egCaption" placeholder="Highlight moment caption"></div>
             <div class="reg-field"><label>Alt Text (Accessibility)</label><input class="reg-input" id="egAlt" placeholder="Descriptive text for screen readers"></div>
           </div>
-          <label class="reg-consent" style="margin:0;"><input id="egSetCover" type="checkbox"><span>Use as event milestone cover photograph</span></label>
           <div style="display:flex; justify-content:flex-end;">
             <button class="pill primary" type="submit" id="egSubmitBtn">Add to Event Gallery</button>
           </div>
         </form>
 
         <div>
-          <strong style="display:block; margin-bottom:10px;">Existing Photographs (${evPhotos.length})</strong>
-          ${evPhotos.length === 0 ? '<div class="admin-empty">No photographs attached to this milestone yet.</div>' : `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+            <strong>Existing Photographs (${orderedPhotos.length})</strong>
+            <small style="color:var(--text-secondary);">Drag cards or use ↑ / ↓ to reorder. Slot 1 = Primary, Slot 2 = Secondary.</small>
+          </div>
+          ${orderedPhotos.length === 0 ? '<div class="admin-empty">No photographs attached to this milestone yet.</div>' : `
             <div class="admin-cards-grid" id="egExistingGrid">
-              ${evPhotos.map((p, idx) => {
+              ${orderedPhotos.map((p, idx) => {
                 const url = window.VyomaSupabase.resolveRecordImage('event-photos', p, { pathField: 'image_path', urlField: 'image_url' });
+                const slotBadge = idx === 0 ? '1 · Primary ★' : idx === 1 ? '2 · Secondary' : `${idx + 1} · Extra`;
                 return `
-                <article class="admin-media-card">
+                <article class="admin-media-card admin-media-card--draggable" draggable="true" data-gal-id="${esc(p.id)}">
                   <img src="${esc(url)}" alt="${esc(p.alt_text || p.caption || '')}" style="aspect-ratio:16/10;object-fit:cover;">
                   <div class="admin-media-card__body">
-                    <div style="display:flex; justify-content:space-between; gap:4px; align-items:center;">
+                    <div style="display:flex; justify-content:space-between; gap:4px; align-items:center; flex-wrap:wrap;">
+                      <span class="admin-badge">${esc(slotBadge)}</span>
                       <small style="color:var(--gold-contrast);">${p.source_type === 'external' || (p.image_url && !p.image_path) ? 'External URL' : 'Uploaded'}</small>
-                      ${p.is_cover ? '<span class="admin-badge">Cover ★</span>' : ''}
                     </div>
                     <strong>${esc(p.caption || 'Untitled')}</strong>
                     <div class="admin-actions-row">
                       <button class="admin-btn-sm" type="button" data-eg-move="${esc(p.id)}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>↑</button>
-                      <button class="admin-btn-sm" type="button" data-eg-move="${esc(p.id)}" data-dir="1" ${idx === evPhotos.length - 1 ? 'disabled' : ''}>↓</button>
-                      <button class="admin-btn-sm" type="button" data-eg-cover="${esc(p.id)}">Set Cover</button>
+                      <button class="admin-btn-sm" type="button" data-eg-move="${esc(p.id)}" data-dir="1" ${idx === orderedPhotos.length - 1 ? 'disabled' : ''}>↓</button>
+                      <button class="admin-btn-sm" type="button" data-eg-replace="${esc(p.id)}">Replace</button>
+                      <button class="admin-btn-sm" type="button" data-eg-cover="${esc(p.id)}">Set Primary</button>
                       <button class="admin-btn-sm" type="button" data-eg-edit="${esc(p.id)}">Caption</button>
                       <button class="admin-btn-sm admin-btn-sm--danger" type="button" data-eg-del="${esc(p.id)}">Delete</button>
                     </div>
@@ -1270,8 +1429,138 @@
         const widget = bindImageSourceWidget(root, 'egAdd', {});
 
         async function refreshEvGalleryModal() {
-          const { data } = await sb.from('event_gallery').select('*').eq('event_id', ev.id).order('display_order').order('created_at', { ascending: false });
+          const { data } = await sb.from('event_gallery').select('*').eq('event_id', ev.id).order('display_order').order('created_at', { ascending: true });
           openEventGalleryModal(ev, data || []);
+        }
+
+        async function persistOrderedPhotoSequence(reorderedList) {
+          for (let i = 0; i < reorderedList.length; i++) {
+            const item = reorderedList[i];
+            const role = i === 0 ? 'primary' : i === 1 ? 'secondary' : 'gallery';
+            await saveCmsRecord('event_gallery', 'update', {
+              display_order: i + 1,
+              is_cover: i === 0,
+              slot_role: role
+            }, 'id', item.id);
+          }
+          const primary = reorderedList[0];
+          if (primary) {
+            await saveCmsRecord('events', 'update', {
+              cover_image_path: primary.image_path || null,
+              cover_image_url: primary.image_url || null,
+              cover_image_source_type: primary.source_type || (primary.image_url && !primary.image_path ? 'external' : 'upload')
+            }, 'id', ev.id);
+          }
+        }
+
+        function openReplaceGalleryPhotoModal(targetPhoto) {
+          const currentUrl = window.VyomaSupabase.resolveRecordImage('event-photos', targetPhoto, { pathField: 'image_path', urlField: 'image_url' });
+          const currentSrc = targetPhoto.source_type || (targetPhoto.image_url && !targetPhoto.image_path ? 'external' : 'upload');
+          openModal(
+            `Replace Photograph · ${targetPhoto.caption || ev.event_name}`,
+            `
+            <form id="egReplaceForm" style="display:grid; gap:14px;">
+              ${createImageSourceMarkup('egRep', { initialUrl: currentUrl, initialSource: currentSrc, title: 'Replacement Image (Does Not Affect Other Slots)' })}
+              <div class="reg-grid">
+                <div class="reg-field"><label>Caption</label><input class="reg-input" id="egRepCap" value="${esc(targetPhoto.caption || '')}"></div>
+                <div class="reg-field"><label>Alt Text</label><input class="reg-input" id="egRepAlt" value="${esc(targetPhoto.alt_text || '')}"></div>
+              </div>
+              <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button class="pill" type="button" id="egRepCancelBtn">Cancel</button>
+                <button class="pill primary" type="submit" id="egRepSaveBtn">Replace Photograph</button>
+              </div>
+            </form>
+            `,
+            (rRoot) => {
+              const repWidget = bindImageSourceWidget(rRoot, 'egRep', { initialUrl: currentUrl, initialSource: currentSrc });
+              rRoot.querySelector('#egRepCancelBtn').addEventListener('click', () => refreshEvGalleryModal());
+              rRoot.querySelector('#egReplaceForm').addEventListener('submit', async (re) => {
+                re.preventDefault();
+                const saveBtn = rRoot.querySelector('#egRepSaveBtn');
+                saveBtn.disabled = true;
+                saveBtn.textContent = 'Replacing…';
+                try {
+                  const roleFolder = targetPhoto.slot_role === 'primary' || targetPhoto.is_cover ? 'covers' : targetPhoto.slot_role === 'secondary' ? 'secondary' : 'gallery';
+                  const existingMeta = { path: targetPhoto.image_path || null, url: targetPhoto.image_url || null, sourceType: currentSrc };
+                  const up = await resolveWidgetMediaUpload(rRoot, repWidget, 'egRepUrlInput', existingMeta, 'event-photos', roleFolder, 'replacement image');
+                  if (up.removed) throw new Error('Choose an image or external URL to replace this photograph (use Delete to remove).');
+                  const nextPath = up.sourceType === 'upload' ? up.mediaPath : null;
+                  const nextUrl = up.sourceType === 'external' ? up.mediaUrl : null;
+                  const nextCap = rRoot.querySelector('#egRepCap').value.trim() || null;
+                  const nextAlt = rRoot.querySelector('#egRepAlt').value.trim() || null;
+
+                  await saveCmsRecord('event_gallery', 'update', {
+                    image_path: nextPath,
+                    image_url: nextUrl,
+                    source_type: up.sourceType,
+                    caption: nextCap,
+                    alt_text: nextAlt
+                  }, 'id', targetPhoto.id);
+
+                  if (targetPhoto.is_cover || targetPhoto.slot_role === 'primary') {
+                    await saveCmsRecord('events', 'update', {
+                      cover_image_path: nextPath,
+                      cover_image_url: nextUrl,
+                      cover_image_source_type: up.sourceType
+                    }, 'id', ev.id);
+                  }
+
+                  showToast('success', 'Photograph replaced independently.');
+                  await refreshEvGalleryModal();
+                  renderEventsCmsHub('journey');
+                } catch (err) {
+                  showToast('error', err?.message || 'Replace failed.');
+                  saveBtn.disabled = false;
+                  saveBtn.textContent = 'Replace Photograph';
+                }
+              });
+            }
+          );
+        }
+
+        // Drag-and-drop card reordering
+        const gridEl = root.querySelector('#egExistingGrid');
+        if (gridEl) {
+          let dragId = null;
+          gridEl.querySelectorAll('.admin-media-card--draggable').forEach((card) => {
+            card.addEventListener('dragstart', (de) => {
+              dragId = card.dataset.galId;
+              card.classList.add('is-dragging');
+              if (de.dataTransfer) {
+                de.dataTransfer.effectAllowed = 'move';
+                de.dataTransfer.setData('text/plain', dragId);
+              }
+            });
+            card.addEventListener('dragover', (de) => {
+              de.preventDefault();
+              if (card.dataset.galId !== dragId) card.classList.add('is-drop-target');
+            });
+            card.addEventListener('dragleave', () => card.classList.remove('is-drop-target'));
+            card.addEventListener('drop', async (de) => {
+              de.preventDefault();
+              card.classList.remove('is-drop-target');
+              const dropId = card.dataset.galId;
+              if (!dragId || !dropId || dragId === dropId) return;
+              const fromIdx = orderedPhotos.findIndex((p) => p.id === dragId);
+              const toIdx = orderedPhotos.findIndex((p) => p.id === dropId);
+              if (fromIdx < 0 || toIdx < 0) return;
+              const reordered = [...orderedPhotos];
+              const [moved] = reordered.splice(fromIdx, 1);
+              reordered.splice(toIdx, 0, moved);
+              try {
+                await persistOrderedPhotoSequence(reordered);
+                showToast('success', 'Gallery order updated.');
+                await refreshEvGalleryModal();
+                renderEventsCmsHub('journey');
+              } catch (err) {
+                showToast('error', err?.message || 'Failed to reorder photos.');
+              }
+            });
+            card.addEventListener('dragend', () => {
+              dragId = null;
+              gridEl.querySelectorAll('.admin-media-card--draggable').forEach((el) => el.classList.remove('is-dragging', 'is-drop-target'));
+            });
+          });
         }
 
         root.querySelector('#evGalAddForm').addEventListener('submit', async (e) => {
@@ -1283,18 +1572,24 @@
             const st = widget.getState();
             const cap = root.querySelector('#egCaption').value.trim();
             const alt = root.querySelector('#egAlt').value.trim();
-            const asCover = Boolean(root.querySelector('#egSetCover').checked);
-            const startOrder = evPhotos.length + 1;
+            const chosenRole = root.querySelector('#egSlotRole').value;
+            const asPrimary = chosenRole === 'primary';
+            const folder = asPrimary ? 'covers' : chosenRole === 'secondary' ? 'secondary' : 'gallery';
+            const startOrder = asPrimary ? 1 : chosenRole === 'secondary' ? 2 : orderedPhotos.length + 1;
 
             if (st.sourceType === 'upload') {
               if (!st.files.length) throw new Error('Select at least one image or switch to Option B: External URL.');
               for (let i = 0; i < st.files.length; i++) {
                 const file = st.files[i];
                 widget.setProgress(5, `Uploading ${i + 1} of ${st.files.length}…`);
-                const path = await window.VyomaSupabase.uploadStorageImage('event-photos', file, 'gallery', (pct) => {
+                const path = await window.VyomaSupabase.uploadStorageImage('event-photos', file, folder, (pct) => {
                   widget.setProgress(pct, `Uploading ${file.name} (${pct}%)`);
                 });
-                const isFirstCover = asCover && i === 0;
+                const slotRole = i === 0 ? chosenRole : (chosenRole === 'primary' && i === 1 ? 'secondary' : 'gallery');
+                const isFirstPrimary = asPrimary && i === 0;
+                if (isFirstPrimary) {
+                  await sb.from('event_gallery').update({ is_cover: false }).eq('event_id', ev.id);
+                }
                 const payload = {
                   event_id: ev.id,
                   image_path: path,
@@ -1303,12 +1598,13 @@
                   caption: cap || file.name.replace(/\.[^.]+$/, ''),
                   alt_text: alt || cap || `${ev.event_name} photograph`,
                   display_order: startOrder + i,
-                  is_cover: isFirstCover,
+                  is_cover: isFirstPrimary,
+                  slot_role: slotRole,
                   is_published: true
                 };
                 const ins = await saveCmsRecord('event_gallery', 'insert', payload);
                 if (ins.error) throw ins.error;
-                if (isFirstCover) {
+                if (isFirstPrimary) {
                   await saveCmsRecord('events', 'update', { cover_image_path: path, cover_image_url: null, cover_image_source_type: 'upload' }, 'id', ev.id);
                 }
               }
@@ -1317,6 +1613,9 @@
               if (!rawUrl) throw new Error('Enter an external image URL.');
               const verified = st.externalVerified ? st.externalUrl : await widget.verifyExternalUrl(false);
               if (!verified) throw new Error('Load and verify the external URL first.');
+              if (asPrimary) {
+                await sb.from('event_gallery').update({ is_cover: false }).eq('event_id', ev.id);
+              }
               const payload = {
                 event_id: ev.id,
                 image_path: null,
@@ -1325,12 +1624,13 @@
                 caption: cap || `${ev.event_name} Highlight`,
                 alt_text: alt || cap || `${ev.event_name} photograph`,
                 display_order: startOrder,
-                is_cover: asCover,
+                is_cover: asPrimary,
+                slot_role: chosenRole,
                 is_published: true
               };
               const ins = await saveCmsRecord('event_gallery', 'insert', payload);
               if (ins.error) throw ins.error;
-              if (asCover) {
+              if (asPrimary) {
                 await saveCmsRecord('events', 'update', { cover_image_path: null, cover_image_url: verified, cover_image_source_type: 'external' }, 'id', ev.id);
               }
             }
@@ -1347,31 +1647,34 @@
 
         root.querySelectorAll('[data-eg-move]').forEach((b) => {
           b.addEventListener('click', async () => {
-            const idx = evPhotos.findIndex((p) => p.id === b.dataset.egMove);
+            const idx = orderedPhotos.findIndex((p) => p.id === b.dataset.egMove);
             const swap = idx + Number(b.dataset.dir);
-            if (idx < 0 || swap < 0 || swap >= evPhotos.length) return;
-            const a = evPhotos[idx], c = evPhotos[swap];
-            await Promise.all([
-              sb.from('event_gallery').update({ display_order: c.display_order === a.display_order ? swap + 1 : c.display_order }).eq('id', a.id),
-              sb.from('event_gallery').update({ display_order: c.display_order === a.display_order ? idx + 1 : a.display_order }).eq('id', c.id)
-            ]);
+            if (idx < 0 || swap < 0 || swap >= orderedPhotos.length) return;
+            const reordered = [...orderedPhotos];
+            const [moved] = reordered.splice(idx, 1);
+            reordered.splice(swap, 0, moved);
+            await persistOrderedPhotoSequence(reordered);
             await refreshEvGalleryModal();
             renderEventsCmsHub('journey');
           });
         });
 
+        root.querySelectorAll('[data-eg-replace]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const p = orderedPhotos.find((x) => x.id === b.dataset.egReplace);
+            if (p) openReplaceGalleryPhotoModal(p);
+          });
+        });
+
         root.querySelectorAll('[data-eg-cover]').forEach((b) => {
           b.addEventListener('click', async () => {
-            const p = evPhotos.find((x) => x.id === b.dataset.egCover);
-            if (!p) return;
-            await sb.from('event_gallery').update({ is_cover: false }).eq('event_id', ev.id);
-            await saveCmsRecord('event_gallery', 'update', { is_cover: true }, 'id', p.id);
-            await saveCmsRecord('events', 'update', {
-              cover_image_path: p.image_path || null,
-              cover_image_url: p.image_url || null,
-              cover_image_source_type: p.source_type || (p.image_url && !p.image_path ? 'external' : 'upload')
-            }, 'id', ev.id);
-            showToast('success', 'Milestone cover photograph updated.');
+            const idx = orderedPhotos.findIndex((x) => x.id === b.dataset.egCover);
+            if (idx < 0) return;
+            const reordered = [...orderedPhotos];
+            const [chosen] = reordered.splice(idx, 1);
+            reordered.unshift(chosen);
+            await persistOrderedPhotoSequence(reordered);
+            showToast('success', 'Primary photograph (Image 1) updated.');
             await refreshEvGalleryModal();
             renderEventsCmsHub('journey');
           });
@@ -1379,14 +1682,14 @@
 
         root.querySelectorAll('[data-eg-edit]').forEach((b) => {
           b.addEventListener('click', () => {
-            const p = evPhotos.find((x) => x.id === b.dataset.egEdit);
+            const p = orderedPhotos.find((x) => x.id === b.dataset.egEdit);
             if (p) openMediaCaptionModal(p, () => renderEventsCmsHub('journey'));
           });
         });
 
         root.querySelectorAll('[data-eg-del]').forEach((b) => {
           b.addEventListener('click', () => {
-            const p = evPhotos.find((x) => x.id === b.dataset.egDel);
+            const p = orderedPhotos.find((x) => x.id === b.dataset.egDel);
             if (!p) return;
             deleteGalleryPhotoWithCheck(p, async () => {
               await refreshEvGalleryModal();
@@ -1577,8 +1880,9 @@
           <div class="reg-field"><label>Department</label><input class="reg-input" id="tmDept" value="${esc(m.department || '')}"></div>
           <div class="reg-field"><label>Academic Year</label><input class="reg-input" id="tmYear" value="${esc(m.academic_year || '')}" placeholder="e.g., 3rd Year"></div>
           <div class="reg-field"><label>LinkedIn Profile URL</label><input class="reg-input" id="tmLinkedin" type="url" value="${esc(m.linkedin_url || '')}" placeholder="https://www.linkedin.com/in/..."></div>
+          <div class="reg-field"><label>GitHub Profile URL</label><input class="reg-input" id="tmGithub" type="url" value="${esc(links.github || '')}" placeholder="https://github.com/..."></div>
           <div class="reg-field"><label>Public Email</label><input class="reg-input" id="tmEmail" type="email" value="${esc(m.public_email || '')}"></div>
-          <div class="reg-field"><label>Instagram / GitHub URL (Optional)</label><input class="reg-input" id="tmSocial" type="url" value="${esc(links.website || links.github || links.instagram || '')}" placeholder="https://github.com/..."></div>
+          <div class="reg-field"><label>Portfolio / Instagram URL</label><input class="reg-input" id="tmSocial" type="url" value="${esc(links.website || links.instagram || '')}" placeholder="https://..."></div>
           <div class="reg-field"><label>Display Order</label><input class="reg-input" id="tmOrder" type="number" value="${m.display_order}"></div>
         </div>
         <div class="reg-field"><label>Short Biography</label><textarea class="reg-input" id="tmBio" rows="2" maxlength="600">${esc(m.biography || '')}</textarea></div>
@@ -1588,7 +1892,7 @@
           <span>Publish immediately on public Events page</span>
         </label>
         <div class="admin-preview-box">
-          <small style="display:block; margin-bottom:8px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.12em;">Live Card Preview</small>
+          <small style="display:block; margin-bottom:8px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.12em;">Live Compact Card Preview</small>
           <div id="tmCardPreview"></div>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:10px;">
@@ -1602,22 +1906,33 @@
         let activePreviewUrl = initialPhotoUrl;
 
         function refreshPreview() {
-          const name = root.querySelector('#tmName').value || 'Member Name';
-          const desig = root.querySelector('#tmDesig').value || 'Designation';
-          const team = root.querySelector('#tmTeam').value;
-          const dept = root.querySelector('#tmDept').value;
-          const year = root.querySelector('#tmYear').value;
-          const bio = root.querySelector('#tmBio').value;
-          const meta = [team, dept, year].filter(Boolean).map(esc).join(' · ');
+          const cat = root.querySelector('#tmCat').value;
+          const isBearer = cat === 'office_bearer';
+          const name = root.querySelector('#tmName').value.trim() || 'Member Name';
+          const desig = root.querySelector('#tmDesig').value.trim() || 'Designation';
+          const team = root.querySelector('#tmTeam').value.trim();
+          const dept = root.querySelector('#tmDept').value.trim();
+          const year = root.querySelector('#tmYear').value.trim();
+          const hasLi = Boolean(root.querySelector('#tmLinkedin').value.trim());
+          const hasGh = Boolean(root.querySelector('#tmGithub').value.trim());
+          const hasEm = Boolean(root.querySelector('#tmEmail').value.trim());
+          const badgeText = isBearer ? desig : (team || dept || 'VVISC Team');
+          const subRole = isBearer ? [dept, year].filter(Boolean).join(' · ') : `${desig}${year ? ` · ${year}` : ''}`;
           previewHost.innerHTML = `
-            <div class="team-card" style="max-width:310px; margin:auto;">
-              <div class="team-portrait-wrap" style="width:92px;height:92px;">
+            <div class="team-card ${isBearer ? 'team-card--bearer' : 'team-card--lead'} is-in" style="max-width:255px; min-height:245px; margin:auto; opacity:1; transform:none;">
+              ${!isBearer ? `<span class="team-card__dept-badge">${esc(badgeText)}</span>` : ''}
+              <div class="team-portrait-wrap" style="width:${isBearer ? '92px' : '84px'};height:${isBearer ? '92px' : '84px'};margin:0 auto 10px;">
+                <div class="team-portrait-ring"></div>
                 <div class="team-portrait-frame">${activePreviewUrl ? `<img src="${esc(activePreviewUrl)}" alt="">` : `<span class="team-portrait-initials">${esc(name.slice(0, 2).toUpperCase())}</span>`}</div>
               </div>
-              <h4 class="team-card__name">${esc(name)}</h4>
-              <div class="team-card__role">${esc(desig)}</div>
-              ${meta ? `<div class="team-card__meta">${meta}</div>` : ''}
-              ${bio ? `<p class="team-card__bio">${esc(bio)}</p>` : ''}
+              <h4 class="team-card__name" style="margin:0 0 4px;">${esc(name)}</h4>
+              <div class="team-card__role" style="margin-bottom:4px;">${esc(isBearer ? desig : subRole)}</div>
+              ${isBearer && subRole ? `<div class="team-card__meta" style="margin-bottom:10px;">${esc(subRole)}</div>` : ''}
+              <div style="display:flex; justify-content:center; gap:8px; margin-top:auto; padding-top:8px;">
+                ${hasLi ? '<span class="admin-badge">in</span>' : ''}
+                ${hasGh ? '<span class="admin-badge">gh</span>' : ''}
+                ${hasEm ? '<span class="admin-badge">@</span>' : ''}
+              </div>
             </div>
           `;
         }
@@ -1628,8 +1943,9 @@
           onPreviewChange: (url) => { activePreviewUrl = url; refreshPreview(); }
         });
 
-        ['#tmName', '#tmDesig', '#tmTeam', '#tmDept', '#tmYear', '#tmBio'].forEach((sel) => {
+        ['#tmName', '#tmDesig', '#tmCat', '#tmTeam', '#tmDept', '#tmYear', '#tmLinkedin', '#tmGithub', '#tmEmail'].forEach((sel) => {
           root.querySelector(sel).addEventListener('input', refreshPreview);
+          root.querySelector(sel).addEventListener('change', refreshPreview);
         });
         refreshPreview();
         root.querySelector('#tmCancelBtn').addEventListener('click', () => closeModal(false));
@@ -1672,9 +1988,16 @@
             const safeLi = rawLi ? window.VyomaSupabase.sanitizeUrl(rawLi, { linkedinOnly: true }) : '';
             if (rawLi && !safeLi) throw new Error('LinkedIn URL must begin with https://linkedin.com/...');
 
+            const rawGh = root.querySelector('#tmGithub').value.trim();
+            const safeGh = rawGh ? window.VyomaSupabase.sanitizeUrl(rawGh) : '';
+
             const rawSocial = root.querySelector('#tmSocial').value.trim();
             const safeSocial = rawSocial ? window.VyomaSupabase.sanitizeUrl(rawSocial) : '';
             const nextCat = root.querySelector('#tmCat').value;
+
+            const nextLinks = {};
+            if (safeGh) nextLinks.github = safeGh;
+            if (safeSocial) nextLinks.website = safeSocial;
 
             const payload = {
               full_name: root.querySelector('#tmName').value.trim(),
@@ -1689,7 +2012,7 @@
               photo_source_type: nextSourceType,
               linkedin_url: safeLi || null,
               public_email: window.VyomaSupabase.sanitizeEmail(root.querySelector('#tmEmail').value) || null,
-              extra_links: safeSocial ? { website: safeSocial } : {},
+              extra_links: nextLinks,
               display_order: Number(root.querySelector('#tmOrder').value || 0),
               is_published: Boolean(root.querySelector('#tmPublished').checked)
             };

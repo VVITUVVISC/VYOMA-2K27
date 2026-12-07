@@ -64,16 +64,124 @@
     return `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${cleanPath}`;
   }
 
+  function splitLegacyMediaList(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return [];
+    const parts = text
+      .split(/(?:\s|%20)*,(?:\s|%20)*(?=(?:https?:\/\/|assets\/))/i)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    return parts.length ? parts : [text];
+  }
+
   function resolveRecordImage(bucket, record, { pathField = 'image_path', urlField = 'image_url' } = {}) {
     if (!record) return '';
-    const extUrl = String(record[urlField] || '').trim();
+    const extRaw = String(record[urlField] || '').trim();
+    const extFirst = extRaw ? splitLegacyMediaList(extRaw)[0] : '';
     const pathVal = String(record[pathField] || '').trim();
     if (record.source_type === 'external' || record.photo_source_type === 'external' || record.cover_image_source_type === 'external') {
-      if (extUrl) return sanitizeUrl(extUrl);
+      if (extFirst) return sanitizeUrl(extFirst);
     }
     if (pathVal) return getMediaUrl(bucket, pathVal);
-    if (extUrl) return sanitizeUrl(extUrl);
+    if (extFirst) return sanitizeUrl(extFirst);
     return '';
+  }
+
+  function resolveEventGalleryItems(ev) {
+    if (!ev) return [];
+    const roleWeight = { primary: 0, secondary: 1, gallery: 2 };
+    const seen = new Set();
+    const items = [];
+
+    const pushItem = (rawUrl, meta = {}) => {
+      const clean = /^https?:\/\//i.test(rawUrl) ? sanitizeUrl(rawUrl) : getMediaUrl('event-photos', rawUrl);
+      if (!clean || seen.has(clean)) return;
+      seen.add(clean);
+      const role = meta.slotRole || (items.length === 0 ? 'primary' : items.length === 1 ? 'secondary' : 'gallery');
+      items.push({
+        id: meta.id || null,
+        url: clean,
+        caption: String(meta.caption || '').trim(),
+        alt: String(meta.alt || '').trim(),
+        slotRole: role,
+        displayOrder: Number.isFinite(Number(meta.displayOrder)) ? Number(meta.displayOrder) : items.length + 1,
+        isCover: Boolean(meta.isCover || role === 'primary'),
+        path: meta.path || '',
+        sourceType: meta.sourceType || (/^https?:\/\//i.test(rawUrl) ? 'external' : 'storage')
+      });
+    };
+
+    const sortedGallery = [...(Array.isArray(ev.gallery) ? ev.gallery : [])].sort((a, b) => {
+      const wa = roleWeight[a.slot_role] ?? (a.is_cover ? 0 : 2);
+      const wb = roleWeight[b.slot_role] ?? (b.is_cover ? 0 : 2);
+      if (wa !== wb) return wa - wb;
+      const da = Number(a.display_order || 999);
+      const db = Number(b.display_order || 999);
+      if (da !== db) return da - db;
+      return String(a.created_at || '').localeCompare(String(b.created_at || ''));
+    });
+
+    sortedGallery.forEach((g) => {
+      const rawExt = String(g.image_url || '').trim();
+      const rawPath = String(g.image_path || '').trim();
+      if (g.source_type === 'external' || (!rawPath && rawExt)) {
+        splitLegacyMediaList(rawExt).forEach((part, idx) => {
+          pushItem(part, {
+            id: idx === 0 ? g.id : null,
+            caption: g.caption || '',
+            alt: g.alt_text || '',
+            slotRole: g.slot_role || (g.is_cover && idx === 0 ? 'primary' : idx === 1 ? 'secondary' : 'gallery'),
+            displayOrder: g.display_order,
+            isCover: g.is_cover && idx === 0,
+            path: '',
+            sourceType: 'external'
+          });
+        });
+      } else if (rawPath) {
+        pushItem(rawPath, {
+          id: g.id,
+          caption: g.caption || '',
+          alt: g.alt_text || '',
+          slotRole: g.slot_role || (g.is_cover ? 'primary' : 'gallery'),
+          displayOrder: g.display_order,
+          isCover: g.is_cover,
+          path: rawPath,
+          sourceType: 'storage'
+        });
+      }
+    });
+
+    // Include event cover fallback(s) ONLY if not already present in gallery (never duplicates single images)
+    const hasPrimary = items.some((it) => it.slotRole === 'primary' || it.isCover);
+    const coverExt = String(ev.cover_image_url || '').trim();
+    const coverPath = String(ev.cover_image_path || '').trim();
+    if (coverPath && (ev.cover_image_source_type !== 'external' || !coverExt)) {
+      if (!hasPrimary || !seen.has(getMediaUrl('event-photos', coverPath))) {
+        pushItem(coverPath, {
+          caption: ev.event_name || '',
+          alt: `${ev.event_name || 'VVISC Milestone'} primary photograph`,
+          slotRole: hasPrimary ? 'gallery' : 'primary',
+          displayOrder: 1,
+          isCover: !hasPrimary,
+          path: coverPath,
+          sourceType: 'storage'
+        });
+      }
+    } else if (coverExt) {
+      splitLegacyMediaList(coverExt).forEach((part, idx) => {
+        pushItem(part, {
+          caption: idx === 0 ? ev.event_name || '' : `${ev.event_name || 'VVISC Milestone'} Highlight`,
+          alt: `${ev.event_name || 'VVISC Milestone'} ${idx === 0 ? 'primary' : 'secondary'} photograph`,
+          slotRole: !hasPrimary && idx === 0 ? 'primary' : idx === 1 ? 'secondary' : 'gallery',
+          displayOrder: idx + 1,
+          isCover: !hasPrimary && idx === 0,
+          path: '',
+          sourceType: 'external'
+        });
+      });
+    }
+
+    return items;
   }
 
   function normalizeExternalImageUrl(rawUrl) {
@@ -1089,7 +1197,9 @@
     sanitizeUrl,
     sanitizeEmail,
     getMediaUrl,
+    splitLegacyMediaList,
     resolveRecordImage,
+    resolveEventGalleryItems,
     normalizeExternalImageUrl,
     probeExternalImage,
     validateImageFile,

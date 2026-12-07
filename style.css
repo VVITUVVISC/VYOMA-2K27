@@ -2866,14 +2866,16 @@ footer {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
-  opacity: 0.45;
+  opacity: 0;
+  pointer-events: none;
   transition: opacity 0.35s ease, background 0.4s ease, border-color 0.4s ease, transform 0.35s ease;
 }
 
 .journey-rail.is-engaged,
-.journey-rail:hover,
-.journey-rail:focus-within {
+.journey-rail.is-engaged:hover,
+.journey-rail.is-engaged:focus-within {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .journey-rail__counter {
@@ -3771,7 +3773,117 @@ footer {
 }
 
 .milestone-gallery--solo .event-photo-card {
-  max-width: 520px;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 16 / 10;
+  margin-inline: auto;
+}
+
+/* Layered 2-Photo Composition (Primary + Overlapping Secondary) */
+.milestone-gallery--layered {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(46px, auto));
+  gap: 0;
+  align-items: stretch;
+  position: relative;
+}
+
+.milestone-gallery--layered .event-photo-card--primary {
+  grid-column: 1 / 10;
+  grid-row: 1 / 5;
+  min-height: 260px;
+  aspect-ratio: 16 / 10;
+  border-color: rgba(232, 195, 139, 0.45);
+  z-index: 1;
+}
+
+.milestone-gallery--layered .event-photo-card--primary .photo-meta {
+  padding-right: 42%;
+}
+
+.milestone-gallery--layered .event-photo-card--secondary {
+  grid-column: 7 / 13;
+  grid-row: 3 / 6;
+  aspect-ratio: 4 / 3;
+  min-height: 170px;
+  z-index: 2;
+  border: 1.5px solid rgba(139, 92, 246, 0.52);
+  box-shadow: 0 22px 44px rgba(4, 3, 12, 0.48), 0 0 24px rgba(232, 195, 139, 0.2);
+  transform: translate3d(0, 0, 0) rotate(1.2deg);
+}
+
+.milestone-gallery--layered .event-photo-card--secondary:hover,
+.milestone-gallery--layered .event-photo-card--secondary:focus-visible {
+  transform: translateY(-6px) rotate(0deg);
+  border-color: var(--gold);
+  box-shadow: 0 26px 50px rgba(4, 3, 12, 0.56), 0 0 28px rgba(232, 195, 139, 0.34);
+}
+
+.milestone-gallery--empty {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.milestone-empty-plaque {
+  padding: 28px 24px;
+  border-radius: 18px;
+  border: 1px dashed var(--border-metallic);
+  background: var(--bg-card-glass);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 170px;
+}
+
+.milestone-empty-plaque strong {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+.milestone-empty-plaque span {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.gallery-view-all-row {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.gallery-view-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 195, 139, 0.46);
+  background: rgba(16, 13, 34, 0.72);
+  color: #E8C38B;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gallery-view-all-btn:hover {
+  transform: translateY(-2px);
+  border-color: #E8C38B;
+  box-shadow: 0 10px 24px rgba(139, 92, 246, 0.24);
+}
+
+:root[data-theme="light"] .gallery-view-all-btn {
+  background: #FFFFFF;
+  color: #5B21B6;
+  border-color: rgba(112, 69, 184, 0.35);
 }
 
 .photo-slot-art {
@@ -3861,8 +3973,8 @@ footer {
 /* Milestone 06 — Grand VYOMA 2K27 Finale */
 .vyoma-finale {
   position: relative;
-  min-height: 100svh;
-  padding: clamp(92px, 11vh, 128px) clamp(82px, 8vw, 132px) clamp(88px, 10vh, 118px);
+  min-height: 0;
+  padding: clamp(56px, 7vh, 84px) clamp(24px, 6vw, 96px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4268,11 +4380,17 @@ footer {
     flex-direction: row;
     padding: 6px 12px;
     gap: 10px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .journey-rail.is-engaged {
     opacity: 0.96;
+    pointer-events: auto;
   }
 
   .events-page footer {
-    padding-bottom: 74px;
+    padding-bottom: 36px;
   }
 
   .journey-rail__counter {
@@ -4304,9 +4422,24 @@ footer {
   }
 
   .milestone-gallery--trio,
-  .milestone-gallery--duo {
+  .milestone-gallery--duo,
+  .milestone-gallery--layered {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
+    gap: 14px;
+  }
+
+  .milestone-gallery--layered .event-photo-card--primary,
+  .milestone-gallery--layered .event-photo-card--secondary {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-height: 195px;
+    aspect-ratio: 16 / 10;
+    transform: none;
+  }
+
+  .milestone-gallery--layered .event-photo-card--primary .photo-meta {
+    padding-right: 16px;
   }
 
   .milestone-gallery--trio .is-tall {
@@ -4372,7 +4505,7 @@ footer {
    ========================================================================== */
 .team-showcase {
   position: relative;
-  padding: 24px clamp(82px, 8vw, 132px) 108px;
+  padding: clamp(56px, 7vh, 84px) clamp(24px, 5vw, 84px) clamp(64px, 8vh, 92px);
   background: var(--bg-main);
   overflow: hidden;
   transition: background 0.45s ease;
@@ -4395,19 +4528,6 @@ footer {
     radial-gradient(ellipse 65% 45% at 38% 88%, rgba(96, 165, 250, 0.13), transparent 68%);
 }
 
-.team-showcase__conduit {
-  position: relative;
-  z-index: 2;
-  width: min(100%, 720px);
-  margin: 0 auto 20px;
-}
-
-.team-showcase__conduit svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
 .team-showcase__inner {
   position: relative;
   z-index: 2;
@@ -4418,12 +4538,12 @@ footer {
 .team-showcase__header {
   text-align: center;
   max-width: 720px;
-  margin: 0 auto 64px;
+  margin: 0 auto 44px;
 }
 
 .team-showcase__title {
-  margin: 14px 0 14px;
-  font-size: clamp(40px, 6vw, 72px);
+  margin: 12px 0 12px;
+  font-size: clamp(36px, 5.2vw, 62px);
   letter-spacing: -0.04em;
   background: linear-gradient(135deg, #FFFFFF 0%, #E8C38B 85%);
   -webkit-background-clip: text;
@@ -4440,14 +4560,14 @@ footer {
 
 .team-showcase__sub {
   margin: 0 auto 8px;
-  font-size: clamp(16px, 1.45vw, 20px);
+  font-size: clamp(15.5px, 1.35vw, 18.5px);
   color: var(--text-primary);
 }
 
 .team-showcase__motto {
   margin: 0 auto;
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -4455,7 +4575,7 @@ footer {
 }
 
 .team-group {
-  margin-bottom: 68px;
+  margin-bottom: 56px;
 }
 
 .team-group--leads {
@@ -4466,11 +4586,22 @@ footer {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
-  padding-bottom: 16px;
-  margin-bottom: 28px;
+  padding-bottom: 14px;
+  margin-bottom: 20px;
   border-bottom: 1px solid var(--border-color);
+}
+
+.team-group__head--centered {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  gap: 4px;
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 22px;
 }
 
 .team-group__tag {
@@ -4481,7 +4612,7 @@ footer {
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--gold-contrast);
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .team-group__head h3 {
@@ -4490,58 +4621,157 @@ footer {
   color: var(--text-primary);
 }
 
-.team-group__count {
-  font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-/* Responsive Adaptive Grids Based on Member Count */
-.team-grid {
-  display: grid;
-  gap: 24px;
-}
-
-.team-grid--bearers {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-}
-
-.team-grid--leads {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-}
-
-.team-leads-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-}
-
-.team-dept-group__title {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 18px;
-  font-family: var(--font-display);
-  font-size: 18px;
+.team-group__subtitle {
+  margin: 4px 0 2px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text-primary);
 }
 
-.team-dept-glyph {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  border: 1px solid var(--border-metallic);
-  background: var(--bg-card-glass);
-  color: var(--gold-contrast);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.team-group__supporting {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-secondary);
 }
 
-/* Office Bearer & Team Lead Profile Cards */
+/* Constellation Track above 4-column Office Bearers Grid */
+.constellation-track {
+  width: min(100%, 1080px);
+  height: 30px;
+  margin: 0 auto 14px;
+  pointer-events: none;
+}
+
+.constellation-track svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.constellation-line-active {
+  stroke-dasharray: 760;
+  stroke-dashoffset: 760;
+  transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.team-group--bearers.is-constellation-active .constellation-line-active {
+  stroke-dashoffset: 0;
+}
+
+.constellation-node {
+  fill: var(--bg-main);
+  stroke: #E8C38B;
+  stroke-width: 2;
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), fill 0.4s ease;
+}
+
+.team-group--bearers.is-constellation-active .constellation-node {
+  opacity: 1;
+  fill: #E8C38B;
+}
+
+.team-group--bearers.is-constellation-active .constellation-node[data-node="0"] { transition-delay: 0.1s; }
+.team-group--bearers.is-constellation-active .constellation-node[data-node="1"] { transition-delay: 0.24s; }
+.team-group--bearers.is-constellation-active .constellation-node[data-node="2"] { transition-delay: 0.38s; }
+.team-group--bearers.is-constellation-active .constellation-node[data-node="3"] { transition-delay: 0.52s; }
+
+/* Balanced 4-Column Office Bearers Grid + Compact Centered Team Leads Grid */
+.team-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.team-grid--bearers {
+  grid-template-columns: repeat(4, minmax(210px, 265px));
+  justify-content: center;
+  align-items: stretch;
+  gap: 20px;
+}
+
+.team-dept-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 24px;
+}
+
+.team-dept-pill {
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-metallic);
+  background: var(--bg-card-glass);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.team-dept-pill:hover {
+  color: var(--text-primary);
+  border-color: rgba(232, 195, 139, 0.55);
+  transform: translateY(-1px);
+}
+
+.team-dept-pill.is-active {
+  color: #160F29;
+  border-color: #E8C38B;
+  background: linear-gradient(135deg, #F4D5A1 0%, #D9AC63 100%);
+  box-shadow: 0 8px 20px rgba(232, 195, 139, 0.25);
+}
+
+:root[data-theme="light"] .team-dept-pill.is-active {
+  color: #FFFFFF;
+  border-color: #6D28D9;
+  background: linear-gradient(135deg, #6D28D9 0%, #4C1D95 100%);
+  box-shadow: 0 8px 20px rgba(109, 40, 217, 0.22);
+}
+
+.team-network-stage {
+  position: relative;
+  padding: 10px 0 8px;
+}
+
+.network-backdrop-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.26;
+  transition: opacity 0.6s ease;
+}
+
+.team-group--leads.is-network-active .network-backdrop-svg {
+  opacity: 0.42;
+}
+
+.network-node-dot {
+  fill: #E8C38B;
+}
+
+.team-grid--leads {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 20px;
+  transition: opacity 0.2s ease;
+}
+
+.team-grid--leads.is-switching {
+  opacity: 0.35;
+}
+
+/* Compact Office Bearer & Team Lead Profile Cards */
 .team-card {
   position: relative;
   border-radius: 20px;
@@ -4550,29 +4780,44 @@ footer {
   backdrop-filter: blur(16px) saturate(1.2);
   -webkit-backdrop-filter: blur(16px) saturate(1.2);
   box-shadow: var(--shadow-card);
-  padding: 28px 24px;
+  padding: 20px 18px;
+  min-height: 256px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   overflow: hidden;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    box-shadow 0.35s ease;
+}
+
+.team-card.will-animate {
+  opacity: 0;
+  transform: translateY(18px) scale(0.97);
+}
+
+.team-card.will-animate.is-in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 .team-card::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(125deg, transparent 20%, rgba(232, 195, 139, 0.14) 50%, transparent 80%);
+  background: linear-gradient(125deg, transparent 22%, rgba(232, 195, 139, 0.14) 50%, transparent 78%);
   transform: translateX(-115%);
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
 }
 
-.team-card:hover {
-  transform: translateY(-5px);
+.team-card--bearer:hover {
+  transform: translateY(-6px);
   border-color: var(--gold);
-  box-shadow: 0 18px 40px rgba(139, 92, 246, 0.18), 0 0 24px rgba(232, 195, 139, 0.18);
+  box-shadow: 0 20px 42px rgba(139, 92, 246, 0.22), 0 0 26px rgba(232, 195, 139, 0.22);
 }
 
 .team-card:hover::before {
@@ -4580,33 +4825,76 @@ footer {
 }
 
 .team-card--lead {
-  padding: 22px 20px;
-  border-radius: 16px;
+  flex: 0 1 244px;
+  width: min(100%, 244px);
+  min-height: 244px;
+  padding: 18px 16px;
+  border-radius: 18px;
+}
+
+.team-card--lead:hover {
+  transform: translateY(-5px);
+  border-color: rgba(139, 92, 246, 0.65);
+  box-shadow: 0 18px 36px rgba(139, 92, 246, 0.24), 0 0 22px rgba(139, 92, 246, 0.18);
+}
+
+.team-card__dept-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid rgba(139, 92, 246, 0.38);
+  background: rgba(139, 92, 246, 0.14);
+  color: #DDD6FE;
+  margin-bottom: 10px;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.team-card--lead:hover .team-card__dept-badge {
+  border-color: rgba(232, 195, 139, 0.6);
+  background: rgba(139, 92, 246, 0.24);
+}
+
+:root[data-theme="light"] .team-card__dept-badge {
+  color: #4C1D95;
+  background: rgba(139, 92, 246, 0.1);
+  border-color: rgba(109, 40, 217, 0.28);
 }
 
 .team-portrait-wrap {
   position: relative;
-  width: 128px;
-  height: 128px;
-  margin-bottom: 18px;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 12px;
   display: grid;
   place-items: center;
 }
 
 .team-card--lead .team-portrait-wrap {
-  width: 100px;
-  height: 100px;
-  margin-bottom: 14px;
+  width: 86px;
+  height: 86px;
+  margin-bottom: 10px;
 }
 
 .team-portrait-orbit {
   position: absolute;
-  inset: -8px;
-  width: calc(100% + 16px);
-  height: calc(100% + 16px);
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
   pointer-events: none;
   color: var(--gold-contrast);
-  animation: orbitalSpinCW 40s linear infinite;
+  animation: orbitalSpinCW 36s linear infinite;
+}
+
+.team-card--bearer:hover .team-portrait-orbit {
+  color: #FFE0A3;
+  animation-duration: 14s;
 }
 
 .team-portrait-frame {
@@ -4615,11 +4903,15 @@ footer {
   height: 100%;
   border-radius: 50%;
   overflow: hidden;
-  border: 2px solid var(--gold);
+  border: 1.5px solid var(--gold);
   background: var(--bg-secondary);
   display: grid;
   place-items: center;
   clip-path: circle(50% at 50% 50%);
+}
+
+.team-card--lead .team-portrait-frame {
+  border-color: rgba(232, 195, 139, 0.72);
 }
 
 .team-portrait-frame img {
@@ -4627,7 +4919,7 @@ footer {
   height: 100%;
   object-fit: cover;
   filter: none !important;
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .team-card:hover .team-portrait-frame img {
@@ -4636,82 +4928,84 @@ footer {
 
 .team-portrait-initials {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 22px;
   font-weight: 700;
   color: var(--gold-contrast);
   letter-spacing: 0.04em;
 }
 
 .team-card--lead .team-portrait-initials {
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .team-card__name {
-  margin: 0 0 4px;
+  margin: 0 0 3px;
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 16.5px;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--text-primary);
-}
-
-.team-card--lead .team-card__name {
-  font-size: 17.5px;
 }
 
 .team-card__role {
   font-family: var(--font-display);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gold-contrast);
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
 .team-card__meta {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text-secondary);
   margin-bottom: 10px;
-}
-
-.team-card__bio {
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: var(--text-secondary);
-  margin: 0 0 14px;
+  line-height: 1.35;
 }
 
 .team-card__links {
   margin-top: auto;
+  padding-top: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  flex-wrap: wrap;
 }
 
-.team-social-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
+.team-social-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
   border: 1px solid var(--border-metallic);
   background: var(--pill-bg);
   color: var(--text-primary);
-  font-size: 12px;
-  font-weight: 600;
-  transition: border-color 0.25s ease, transform 0.25s ease;
+  transition: border-color 0.25s ease, transform 0.25s ease, background 0.25s ease, color 0.25s ease;
 }
 
-.team-social-btn:hover {
+.team-social-icon:hover {
   border-color: var(--gold);
-  transform: translateY(-1px);
+  color: var(--gold-contrast);
+  background: rgba(232, 195, 139, 0.12);
+  transform: translateY(-2px);
+}
+
+.team-card--lead .team-social-icon:hover {
+  border-color: #8B5CF6;
+  color: #C4B5FD;
+  background: rgba(139, 92, 246, 0.16);
+}
+
+:root[data-theme="light"] .team-card--lead .team-social-icon:hover {
+  color: #5B21B6;
+  background: rgba(109, 40, 217, 0.1);
 }
 
 /* Loading Skeleton & Empty / Fallback State Cards */
 .team-skeleton {
-  height: 300px;
+  height: 256px;
   border-radius: 20px;
   border: 1px solid var(--border-color);
   background: linear-gradient(90deg, var(--bg-card-glass) 25%, rgba(139, 92, 246, 0.14) 50%, var(--bg-card-glass) 75%);
@@ -4720,7 +5014,9 @@ footer {
 }
 
 .team-skeleton--compact {
-  height: 220px;
+  height: 244px;
+  flex: 0 1 244px;
+  width: min(100%, 244px);
 }
 
 @keyframes teamSkeletonPulse {
@@ -4730,7 +5026,8 @@ footer {
 
 .team-state-card {
   grid-column: 1 / -1;
-  padding: 32px 24px;
+  width: 100%;
+  padding: 28px 20px;
   border-radius: 18px;
   border: 1px dashed var(--border-metallic);
   background: var(--bg-card-glass);
@@ -4748,7 +5045,64 @@ footer {
 
 @media (max-width: 1023px) {
   .team-showcase {
-    padding-inline: clamp(20px, 6vw, 68px);
+    padding: clamp(44px, 6vw, 64px) clamp(18px, 5vw, 48px) 64px;
+  }
+
+  .constellation-track {
+    display: none;
+  }
+
+  .team-grid--bearers {
+    grid-template-columns: repeat(2, minmax(200px, 270px));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .team-showcase {
+    padding: 38px 16px 52px;
+  }
+
+  .team-grid--bearers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .team-card--bearer {
+    min-height: 224px;
+    padding: 16px 12px;
+    border-radius: 16px;
+  }
+
+  .team-card--bearer .team-portrait-wrap {
+    width: 78px;
+    height: 78px;
+  }
+
+  .team-card--lead {
+    flex: 1 1 min(100%, 260px);
+    max-width: 280px;
+  }
+}
+
+@media (max-width: 385px) {
+  .team-grid--bearers {
+    grid-template-columns: 1fr;
+    max-width: 270px;
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-card.will-animate,
+  .constellation-line-active,
+  .constellation-node,
+  .team-portrait-orbit {
+    transition: none !important;
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
   }
 }
 

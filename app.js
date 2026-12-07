@@ -3028,7 +3028,10 @@
         railCurrent.textContent = `0${clampedIdx + 1}`;
       }
       if (rail) {
-        rail.classList.toggle('is-engaged', window.scrollY > window.innerHeight * 0.55);
+        const teamEl = document.getElementById('teamShowcase');
+        const teamTop = teamEl ? teamEl.getBoundingClientRect().top : Infinity;
+        const inJourneyZone = window.scrollY > window.innerHeight * 0.45 && teamTop > window.innerHeight * 0.62;
+        rail.classList.toggle('is-engaged', inJourneyZone);
         rail.style.setProperty('--rail-progress', (clampedIdx / 5).toFixed(3));
       }
 
@@ -3158,8 +3161,9 @@
 
     updateJourneyOnScroll();
 
-    // 3. Accessible Full-Screen Gallery Lightbox (Supports Static + Dynamic DB Cards)
+    // 3. Accessible Full-Screen Gallery Lightbox (Supports Static + Dynamic DB Cards + Milestone Sets + Swipe)
     const lightbox = document.getElementById('eventsLightbox');
+    const milestoneGallerySets = new Map();
     if (lightbox) {
       const lbStage = document.getElementById('lightboxStage');
       const lbMilestone = document.getElementById('lightboxMilestone');
@@ -3169,45 +3173,50 @@
       const lbNext = document.getElementById('lightboxNext');
       const lbCloseBtn = lightbox.querySelector('.events-lightbox__close');
       let currentLbIndex = 0;
+      let activeCustomItems = null;
       let lastTriggerEl = null;
 
       const getGalleryCards = () => [...document.querySelectorAll('[data-gallery-item]')];
 
       function renderLightboxItem(idx) {
-        const galleryCards = getGalleryCards();
-        if (!galleryCards.length) return;
-        currentLbIndex = (idx + galleryCards.length) % galleryCards.length;
-        const card = galleryCards[currentLbIndex];
-        const title = card.dataset.title || '';
-        const milestone = card.dataset.milestone || '';
-        const src = card.dataset.src || '';
-        const slot = card.dataset.slot || '';
+        const sourceItems = Array.isArray(activeCustomItems) && activeCustomItems.length
+          ? activeCustomItems
+          : getGalleryCards().map((card) => ({
+              title: card.dataset.title || '',
+              milestone: card.dataset.milestone || '',
+              src: card.dataset.src || '',
+              slot: card.dataset.slot || ''
+            }));
+        if (!sourceItems.length) return;
+        currentLbIndex = (idx + sourceItems.length) % sourceItems.length;
+        const item = sourceItems[currentLbIndex];
 
-        lbMilestone.textContent = milestone;
-        lbTitle.textContent = title;
+        lbMilestone.textContent = item.milestone || '';
+        lbTitle.textContent = item.title || '';
 
-        if (src) {
+        if (item.src) {
           lbStage.innerHTML = '';
           const img = document.createElement('img');
-          img.src = src;
-          img.alt = title;
+          img.src = item.src;
+          img.alt = item.title || item.milestone || 'Event gallery photo';
           lbStage.appendChild(img);
-          lbNote.textContent = `${currentLbIndex + 1} / ${galleryCards.length}`;
+          lbNote.textContent = `${currentLbIndex + 1} / ${sourceItems.length}`;
         } else {
           const esc = window.VyomaSupabase ? window.VyomaSupabase.escapeHtml : (s) => s;
           lbStage.innerHTML = `
             <div class="events-lightbox__placeholder">
-              <strong>${esc(title)}</strong>
-              <p>Replaceable event documentation frame for <span>${esc(milestone)}</span>.</p>
-              ${slot ? `<code>${esc(slot)}</code>` : ''}
+              <strong>${esc(item.title)}</strong>
+              <p>Replaceable event documentation frame for <span>${esc(item.milestone)}</span>.</p>
+              ${item.slot ? `<code>${esc(item.slot)}</code>` : ''}
             </div>
           `;
-          lbNote.textContent = `Slot ${currentLbIndex + 1} of ${galleryCards.length} · Ready for chapter photograph`;
+          lbNote.textContent = `Slot ${currentLbIndex + 1} of ${sourceItems.length} · Ready for chapter photograph`;
         }
       }
 
-      function openLightbox(idx, triggerEl) {
+      function openLightbox(idx, triggerEl, customItems = null) {
         lastTriggerEl = triggerEl || document.activeElement;
+        activeCustomItems = customItems;
         renderLightboxItem(idx);
         lightbox.hidden = false;
         document.body.style.overflow = 'hidden';
@@ -3216,6 +3225,7 @@
 
       function closeLightbox() {
         lightbox.hidden = true;
+        activeCustomItems = null;
         document.body.style.overflow = '';
         if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
           lastTriggerEl.focus();
@@ -3223,10 +3233,20 @@
       }
 
       document.addEventListener('click', (e) => {
+        const viewAllTrigger = e.target.closest('[data-open-milestone-gallery]');
+        if (viewAllTrigger) {
+          const key = viewAllTrigger.dataset.openMilestoneGallery;
+          const setItems = milestoneGallerySets.get(key);
+          if (setItems && setItems.length) {
+            openLightbox(0, viewAllTrigger, setItems);
+          }
+          return;
+        }
         const trigger = e.target.closest('[data-gallery-item]');
         if (!trigger) return;
-        const idx = getGalleryCards().indexOf(trigger);
-        if (idx >= 0) openLightbox(idx, trigger);
+        const cards = getGalleryCards();
+        const idx = cards.indexOf(trigger);
+        if (idx >= 0) openLightbox(idx, trigger, null);
       });
 
       lightbox.querySelectorAll('[data-lightbox-close]').forEach((el) => {
@@ -3235,6 +3255,26 @@
 
       if (lbPrev) lbPrev.addEventListener('click', () => renderLightboxItem(currentLbIndex - 1));
       if (lbNext) lbNext.addEventListener('click', () => renderLightboxItem(currentLbIndex + 1));
+
+      if (lbStage) {
+        let touchStartX = 0;
+        let touchStartY = 0;
+        lbStage.addEventListener('touchstart', (te) => {
+          const t = te.changedTouches && te.changedTouches[0];
+          if (!t) return;
+          touchStartX = t.clientX;
+          touchStartY = t.clientY;
+        }, { passive: true });
+        lbStage.addEventListener('touchend', (te) => {
+          const t = te.changedTouches && te.changedTouches[0];
+          if (!t) return;
+          const dx = t.clientX - touchStartX;
+          const dy = t.clientY - touchStartY;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+            renderLightboxItem(dx > 0 ? currentLbIndex - 1 : currentLbIndex + 1);
+          }
+        }, { passive: true });
+      }
 
       document.addEventListener('keydown', (e) => {
         if (lightbox.hidden) return;
@@ -3251,24 +3291,7 @@
       });
     }
 
-    // 4. Dynamic Supabase Team Showcase (VVISC Office Bearers & Team Leads)
-    function getDepartmentIconSvg(teamLabel) {
-      const k = String(teamLabel || '').toLowerCase();
-      if (/tech|code|dev|web|ai|ml|hack/.test(k)) {
-        return `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 7l-3 10"/></svg>`;
-      }
-      if (/design|ui|ux|creative|media|photo|video|content/.test(k)) {
-        return `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>`;
-      }
-      if (/event|ops|operation|logistics|manage|hospitality/.test(k)) {
-        return `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>`;
-      }
-      if (/outreach|pr|public|sponsor|community|relation/.test(k)) {
-        return `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.3 11l7.4-3M8.3 13l7.4 3"/></svg>`;
-      }
-      return `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-24 12 12)"/></svg>`;
-    }
-
+    // 4. Dynamic Supabase Team Showcase (Leadership Constellation & Orbital Network)
     function getInitials(name) {
       return String(name || '')
         .trim()
@@ -3279,42 +3302,71 @@
         .toUpperCase() || 'VV';
     }
 
+    function getTeamSocialIconsHtml(member, esc, sb) {
+      const linkedin = sb && member.linkedin_url ? sb.sanitizeUrl(member.linkedin_url, { linkedinOnly: true }) : '';
+      const pubEmail = sb && member.public_email ? sb.sanitizeEmail(member.public_email) : '';
+      const extra = member.extra_links && typeof member.extra_links === 'object' ? member.extra_links : {};
+      const githubUrl = sb && extra.github ? sb.sanitizeUrl(extra.github) : '';
+      const otherUrl = sb && (extra.website || extra.instagram) ? sb.sanitizeUrl(extra.website || extra.instagram) : '';
+      const resolvedGithub = githubUrl || (otherUrl && /github\.com/i.test(otherUrl) ? otherUrl : '');
+      const resolvedOther = otherUrl && otherUrl !== resolvedGithub ? otherUrl : '';
+
+      const icons = [];
+      if (linkedin) {
+        icons.push(`
+          <a class="team-social-icon" href="${linkedin}" target="_blank" rel="noopener noreferrer" aria-label="${esc(member.full_name)} on LinkedIn" title="LinkedIn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
+              <rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>
+            </svg>
+          </a>
+        `);
+      }
+      if (resolvedGithub) {
+        icons.push(`
+          <a class="team-social-icon" href="${resolvedGithub}" target="_blank" rel="noopener noreferrer" aria-label="${esc(member.full_name)} on GitHub" title="GitHub">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+            </svg>
+          </a>
+        `);
+      }
+      if (pubEmail) {
+        icons.push(`
+          <a class="team-social-icon" href="mailto:${esc(pubEmail)}" aria-label="Email ${esc(member.full_name)}" title="Email">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 7L2 7"/>
+            </svg>
+          </a>
+        `);
+      }
+      if (resolvedOther) {
+        icons.push(`
+          <a class="team-social-icon" href="${resolvedOther}" target="_blank" rel="noopener noreferrer" aria-label="${esc(member.full_name)} link" title="Profile Link">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </a>
+        `);
+      }
+      return icons.length ? `<div class="team-card__links">${icons.join('')}</div>` : '';
+    }
+
     function buildTeamCardHtml(member, isLead = false) {
       const sb = window.VyomaSupabase;
       const esc = sb ? sb.escapeHtml : (v) => String(v ?? '');
       const photoUrl = sb
         ? sb.resolveRecordImage('team-photos', member, { pathField: 'photo_path', urlField: 'photo_url' })
         : '';
-      const linkedin = sb && member.linkedin_url ? sb.sanitizeUrl(member.linkedin_url, { linkedinOnly: true }) : '';
-      const pubEmail = sb && member.public_email ? sb.sanitizeEmail(member.public_email) : '';
-      const extra = member.extra_links && typeof member.extra_links === 'object' ? member.extra_links : {};
-      const extraUrl = sb ? sb.sanitizeUrl(extra.website || extra.github || extra.instagram || '') : '';
-      const metaParts = [member.team_name, member.department, member.academic_year]
-        .filter((x) => Boolean(x && String(x).trim()))
-        .map((x) => esc(x));
-
-      const links = [];
-      if (linkedin) {
-        links.push(
-          `<a class="team-social-btn" href="${linkedin}" target="_blank" rel="noopener noreferrer" aria-label="${esc(member.full_name)} on LinkedIn">LinkedIn ↗</a>`
-        );
-      }
-      if (pubEmail) {
-        links.push(
-          `<a class="team-social-btn" href="mailto:${esc(pubEmail)}" aria-label="Email ${esc(member.full_name)}">Email</a>`
-        );
-      }
-      if (extraUrl) {
-        const extraLabel = /github\.com/i.test(extraUrl) ? 'GitHub ↗' : /instagram\.com/i.test(extraUrl) ? 'Instagram ↗' : 'Link ↗';
-        links.push(
-          `<a class="team-social-btn" href="${extraUrl}" target="_blank" rel="noopener noreferrer" aria-label="${esc(member.full_name)} link">${extraLabel}</a>`
-        );
-      }
-
       const initials = esc(getInitials(member.full_name));
+      const deptLabel = (member.team_name || member.department || 'VVISC Chapter').trim();
+      const academicLine = [member.department, member.academic_year].filter((x) => Boolean(x && String(x).trim())).map(esc).join(' · ');
+      const leadRoleLine = [member.designation, member.academic_year].filter((x) => Boolean(x && String(x).trim())).map(esc).join(' · ');
+      const socialHtml = getTeamSocialIconsHtml(member, esc, sb);
 
       return `
-        <article class="team-card ${isLead ? 'team-card--lead' : 'team-card--bearer'} team-reveal-item">
+        <article class="team-card ${isLead ? 'team-card--lead' : 'team-card--bearer'}">
+          ${isLead ? `<span class="team-card__dept-badge">${esc(deptLabel)}</span>` : ''}
           <div class="team-portrait-wrap">
             <svg class="team-portrait-orbit" viewBox="0 0 120 120" fill="none" aria-hidden="true">
               <circle cx="60" cy="60" r="56" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.1" stroke-dasharray="14 6 3 6"/>
@@ -3323,79 +3375,71 @@
             <div class="team-portrait-frame">
               ${
                 photoUrl
-                  ? `<img src="${esc(photoUrl)}" width="120" height="120" alt="${esc(member.full_name)} — ${esc(member.designation)}" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'team-portrait-initials',textContent:'${initials}'}))">`
+                  ? `<img src="${esc(photoUrl)}" width="104" height="104" alt="${esc(member.full_name)} — ${esc(member.designation)}" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'team-portrait-initials',textContent:'${initials}'}))">`
                   : `<span class="team-portrait-initials" aria-hidden="true">${initials}</span>`
               }
             </div>
           </div>
           <h4 class="team-card__name">${esc(member.full_name)}</h4>
-          <div class="team-card__role">${esc(member.designation)}</div>
-          ${metaParts.length ? `<div class="team-card__meta">${metaParts.join(' · ')}</div>` : ''}
-          ${member.biography ? `<p class="team-card__bio">${esc(member.biography)}</p>` : ''}
-          ${links.length ? `<div class="team-card__links">${links.join('')}</div>` : ''}
+          <div class="team-card__role">${isLead ? leadRoleLine : esc(member.designation)}</div>
+          ${!isLead && academicLine ? `<div class="team-card__meta">${academicLine}</div>` : ''}
+          ${isLead && member.department && member.team_name && member.department !== member.team_name ? `<div class="team-card__meta">${esc(member.department)}</div>` : ''}
+          ${socialHtml}
         </article>
       `;
     }
 
-    function animateTeamShowcaseEntrance() {
-      const section = document.getElementById('teamShowcase');
-      if (!section || prefersReducedMotion.matches) return;
-      const conduitPath = document.getElementById('teamConduitPath');
-      if (conduitPath && typeof conduitPath.getTotalLength === 'function') {
-        const len = conduitPath.getTotalLength();
-        conduitPath.style.strokeDasharray = `${len}`;
-        conduitPath.style.strokeDashoffset = `${len}`;
-        if (window.gsap && window.ScrollTrigger) {
-          window.gsap.to(conduitPath, {
-            strokeDashoffset: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top 85%',
-              end: 'top 35%',
-              scrub: true
-            }
-          });
-        } else {
-          conduitPath.style.strokeDashoffset = '0';
-        }
+    function observeTeamSectionAnimation(sectionEl, activeClass, cardSelector, staggerMs) {
+      if (!sectionEl) return;
+      const cards = [...sectionEl.querySelectorAll(cardSelector)];
+      if (prefersReducedMotion.matches || !('IntersectionObserver' in window)) {
+        sectionEl.classList.add(activeClass);
+        cards.forEach((c) => {
+          c.classList.remove('will-animate');
+          c.classList.add('is-in');
+        });
+        return;
       }
 
-      if (window.gsap && window.ScrollTrigger) {
-        window.gsap.fromTo(
-          '#teamShowcase .team-reveal-item',
-          { opacity: 0, y: 26 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.7,
-            stagger: 0.08,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top 76%',
-              once: true
-            }
-          }
-        );
+      cards.forEach((c) => c.classList.add('will-animate'));
+
+      const trigger = () => {
+        sectionEl.classList.add(activeClass);
+        cards.forEach((card, i) => {
+          window.setTimeout(() => card.classList.add('is-in'), i * staggerMs);
+        });
+      };
+
+      const rect = sectionEl.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 0.9) {
+        trigger();
+        return;
       }
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((en) => en.isIntersecting)) {
+            trigger();
+            io.disconnect();
+          }
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      );
+      io.observe(sectionEl);
     }
 
     async function loadAndRenderTeamShowcase() {
+      const bearersSection = document.getElementById('officeBearersSection');
+      const leadsSection = document.getElementById('teamLeadsSection');
       const bearersGrid = document.getElementById('officeBearersGrid');
-      const leadsGroups = document.getElementById('teamLeadsGroups');
-      const bearersCount = document.getElementById('officeBearersCount');
-      const leadsCount = document.getElementById('teamLeadsCount');
-      if (!bearersGrid || !leadsGroups) return;
+      const leadsGrid = document.getElementById('teamLeadsGrid');
+      const filtersEl = document.getElementById('teamDeptFilters');
+      if (!bearersGrid || !leadsGrid) return;
 
       const sb = window.VyomaSupabase;
       if (!sb || !sb.isConfigured) {
-        if (bearersCount) bearersCount.textContent = 'Awaiting Supabase key';
-        if (leadsCount) leadsCount.textContent = 'Awaiting Supabase key';
         bearersGrid.innerHTML = `<div class="team-state-card"><strong>Team showcase ready</strong><p>Connect your Supabase public key in <code>supabase-config.js</code> and publish VVISC Office Bearers from the Admin Dashboard.</p></div>`;
-        leadsGroups.innerHTML = `<div class="team-state-card"><strong>Team leads grouped dynamically</strong><p>Published VVISC Team Leads will automatically group by team and department once added in the Admin Dashboard.</p></div>`;
-        animateTeamShowcaseEntrance();
+        leadsGrid.innerHTML = `<div class="team-state-card"><strong>Team leads ready</strong><p>Published VVISC Team Leads will render automatically once configured.</p></div>`;
         return;
       }
 
@@ -3404,53 +3448,78 @@
         const bearers = members.filter((m) => m.category === 'office_bearer');
         const leads = members.filter((m) => m.category === 'team_lead');
 
-        if (bearersCount) bearersCount.textContent = `${bearers.length} Published`;
-        if (leadsCount) leadsCount.textContent = `${leads.length} Published`;
-
         if (bearers.length === 0) {
           bearersGrid.innerHTML = `<div class="team-state-card"><strong>No Office Bearers published yet</strong><p>Authorized administrators can add and publish VVISC Office Bearers in the Admin Dashboard.</p></div>`;
         } else {
           bearersGrid.innerHTML = bearers.map((m) => buildTeamCardHtml(m, false)).join('');
+          observeTeamSectionAnimation(bearersSection, 'is-constellation-active', '.team-card--bearer', 110);
         }
 
-        if (leads.length === 0) {
-          leadsGroups.innerHTML = `<div class="team-state-card"><strong>No Team Leads published yet</strong><p>Authorized administrators can add and publish VVISC Team Leads grouped by department.</p></div>`;
-        } else {
-          const grouped = new Map();
-          leads.forEach((m) => {
-            const key = (m.team_name || m.department || 'Chapter Teams').trim();
-            if (!grouped.has(key)) grouped.set(key, []);
-            grouped.get(key).push(m);
-          });
+        const departments = [...new Set(leads.map((m) => (m.team_name || m.department || 'Chapter Teams').trim()).filter(Boolean))];
+        let activeDept = 'ALL';
+
+        const renderFilteredLeads = (deptKey, animateImmediately = false) => {
+          const filtered = deptKey === 'ALL'
+            ? leads
+            : leads.filter((m) => (m.team_name || m.department || 'Chapter Teams').trim() === deptKey);
+
+          if (filtered.length === 0) {
+            leadsGrid.innerHTML = `<div class="team-state-card"><strong>No Team Leads published yet</strong><p>Authorized administrators can add and publish VVISC Team Leads in the Admin Dashboard.</p></div>`;
+            return;
+          }
+
+          leadsGrid.innerHTML = filtered.map((m) => buildTeamCardHtml(m, true)).join('');
+          if (animateImmediately) {
+            leadsSection?.classList.add('is-network-active');
+            const cards = [...leadsGrid.querySelectorAll('.team-card--lead')];
+            cards.forEach((c, idx) => {
+              c.classList.add('will-animate');
+              requestAnimationFrame(() => window.setTimeout(() => c.classList.add('is-in'), idx * 55));
+            });
+          } else {
+            observeTeamSectionAnimation(leadsSection, 'is-network-active', '.team-card--lead', 85);
+          }
+        };
+
+        if (filtersEl && departments.length > 0) {
           const esc = sb.escapeHtml;
-          leadsGroups.innerHTML = [...grouped.entries()]
-            .map(
-              ([groupName, list]) => `
-                <section class="team-dept-group">
-                  <h4 class="team-dept-group__title">
-                    <span class="team-dept-glyph" aria-hidden="true">${getDepartmentIconSvg(groupName)}</span>
-                    <span>${esc(groupName)}</span>
-                  </h4>
-                  <div class="team-grid team-grid--leads">
-                    ${list.map((m) => buildTeamCardHtml(m, true)).join('')}
-                  </div>
-                </section>
-              `
-            )
+          const allPills = [{ key: 'ALL', label: 'All Teams' }, ...departments.map((d) => ({ key: d, label: d }))];
+          filtersEl.innerHTML = allPills
+            .map((p) => `<button type="button" class="team-dept-pill ${p.key === 'ALL' ? 'is-active' : ''}" role="tab" aria-selected="${p.key === 'ALL' ? 'true' : 'false'}" data-team-filter="${esc(p.key)}">${esc(p.label)}</button>`)
             .join('');
+
+          filtersEl.querySelectorAll('[data-team-filter]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const chosen = btn.dataset.teamFilter;
+              if (chosen === activeDept) return;
+              activeDept = chosen;
+              filtersEl.querySelectorAll('[data-team-filter]').forEach((b) => {
+                const match = b.dataset.teamFilter === activeDept;
+                b.classList.toggle('is-active', match);
+                b.setAttribute('aria-selected', match ? 'true' : 'false');
+              });
+              leadsGrid.classList.add('is-switching');
+              window.setTimeout(() => {
+                renderFilteredLeads(activeDept, true);
+                leadsGrid.classList.remove('is-switching');
+              }, 140);
+            });
+          });
+        } else if (filtersEl) {
+          filtersEl.innerHTML = '';
         }
 
-        animateTeamShowcaseEntrance();
+        renderFilteredLeads('ALL', false);
         if (window.ScrollTrigger) window.ScrollTrigger.refresh();
       } catch (err) {
         bearersGrid.innerHTML = `<div class="team-state-card"><strong>Team directory temporarily unavailable</strong><p>Unable to load team profiles right now. Please try refreshing shortly.</p></div>`;
-        leadsGroups.innerHTML = '';
+        leadsGrid.innerHTML = '';
       }
     }
 
     loadAndRenderTeamShowcase();
 
-    // 5. Dynamic Published Events & Uploaded / External Gallery Photos Enhancement
+    // 5. Dynamic Published Events & Independent Multi-Image Layered Gallery Hydration
     async function hydrateDynamicEventsFromSupabase() {
       const sb = window.VyomaSupabase;
       if (!sb || !sb.isConfigured) return;
@@ -3473,20 +3542,15 @@
         })();
 
         function resolveEventPhotos(ev) {
-          const list = [];
-          const seen = new Set();
-          (ev.gallery || []).forEach((photo) => {
-            const src = sb.resolveRecordImage('event-photos', photo, { pathField: 'image_path', urlField: 'image_url' });
-            if (src && !seen.has(src)) {
-              seen.add(src);
-              list.push({ src, caption: photo.caption || ev.event_name, alt: photo.alt_text || photo.caption || ev.event_name });
-            }
-          });
-          const coverSrc = sb.resolveRecordImage('event-photos', ev, { pathField: 'cover_image_path', urlField: 'cover_image_url' });
-          if (list.length === 0 && coverSrc) {
-            list.push({ src: coverSrc, caption: ev.event_name, alt: `${ev.event_name} photograph` });
+          if (typeof sb.resolveEventGalleryItems === 'function') {
+            return sb.resolveEventGalleryItems(ev).map((it) => ({
+              src: it.url,
+              caption: it.caption || ev.event_name,
+              alt: it.alt || it.caption || `${ev.event_name} photograph`,
+              slotRole: it.slotRole
+            }));
           }
-          return list;
+          return [];
         }
 
         function buildDynamicPhotoCard(ev, photo, extraClass = '') {
@@ -3499,13 +3563,54 @@
               data-title="${esc(photo.caption)}"
               data-src="${esc(photo.src)}"
             >
-              <img src="${esc(photo.src)}" alt="${esc(photo.alt)}" loading="lazy" decoding="async">
+              <img src="${esc(photo.src)}" alt="${esc(photo.alt)}" loading="lazy" decoding="async" onerror="this.style.display='none'; this.parentElement.classList.add('is-img-error');">
               <span class="photo-meta">
                 <span class="photo-tag">${esc(ev.milestone_label)}</span>
                 <strong>${esc(photo.caption)}</strong>
               </span>
             </button>
           `;
+        }
+
+        function renderMilestoneGalleryHtml(ev, photos, scopeKey) {
+          if (!photos || photos.length === 0) {
+            return {
+              className: 'milestone-gallery milestone-gallery--empty',
+              html: `
+                <div class="milestone-empty-plaque">
+                  <strong>${esc(ev.event_name)}</strong>
+                  <span>${esc(ev.short_description || ev.description || ev.milestone_label)}</span>
+                </div>
+              `
+            };
+          }
+
+          milestoneGallerySets.set(scopeKey, photos.map((p) => ({
+            milestone: ev.milestone_label,
+            title: p.caption,
+            src: p.src,
+            slot: ''
+          })));
+
+          if (photos.length === 1) {
+            return {
+              className: 'milestone-gallery milestone-gallery--solo',
+              html: buildDynamicPhotoCard(ev, photos[0], 'event-photo-card--primary')
+            };
+          }
+
+          const viewAllBtn = photos.length >= 3
+            ? `<div class="gallery-view-all-row"><button type="button" class="gallery-view-all-btn" data-open-milestone-gallery="${esc(scopeKey)}">View Gallery (${photos.length} Photos) ↗</button></div>`
+            : '';
+
+          return {
+            className: 'milestone-gallery milestone-gallery--layered',
+            html: `
+              ${buildDynamicPhotoCard(ev, photos[0], 'event-photo-card--primary')}
+              ${buildDynamicPhotoCard(ev, photos[1], 'event-photo-card--secondary')}
+              ${viewAllBtn}
+            `
+          };
         }
 
         const allScenes = [...document.querySelectorAll('.milestone-scene')];
@@ -3541,20 +3646,18 @@
             }
           }
 
-          const photos = resolveEventPhotos(ev);
-          if (galleryEl && photos.length > 0) {
-            galleryEl.className = `milestone-gallery ${photos.length >= 3 ? 'milestone-gallery--trio' : photos.length === 1 ? 'milestone-gallery--solo' : 'milestone-gallery--duo'}`;
-            galleryEl.innerHTML = photos
-              .slice(0, 3)
-              .map((photo, pIdx) => buildDynamicPhotoCard(ev, photo, photos.length >= 3 && pIdx === 0 ? 'is-tall' : ''))
-              .join('');
+          if (galleryEl) {
+            const photos = resolveEventPhotos(ev);
+            const rendered = renderMilestoneGalleryHtml(ev, photos, `ms-${idx}`);
+            galleryEl.className = rendered.className;
+            galleryEl.innerHTML = rendered.html;
             galleryEl.querySelectorAll('img').forEach((img) => {
               img.addEventListener('load', scheduleRefresh, { once: true });
             });
           }
         });
 
-        // Hydrate Milestone 06 (December VYOMA finale) if configured in CMS
+        // Hydrate Milestone 06 (VYOMA 2K27 finale gallery) if configured in CMS
         const decEvent = events.find((e, idx) => idx === 5 || /^0?6\b/.test(e.milestone_label || '') || /vyoma/i.test(e.event_name || ''));
         if (decEvent) {
           const decPhotos = resolveEventPhotos(decEvent);
@@ -3574,7 +3677,7 @@
           window.ScrollTrigger.refresh();
         }
       } catch (_) {
-        // Keep built-in 2026 journey fallback quietly when DB unavailable
+        // Keep built-in journey fallback quietly when DB unavailable
       }
     }
 
