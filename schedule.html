@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Event Schedule | VYOMA 2K27</title>
+  <meta name="description" content="VYOMA 2K27 Event Schedule (22–24 January 2027, VVIT University) — Three days of innovation, collaboration and celebration organised by VVISC – IUCEE Student Chapter.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>try{var t=localStorage.getItem('vyoma2k26_theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}</script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script defer src="supabase-config.js"></script>
+  <script defer src="supabase-client.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script defer src="app.js"></script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+</head>
+<body class="schedule-page">
+  <header class="orbital-hud" id="orbitalHud">
+    <a class="orbital-brand" href="index.html" aria-label="VVISC — VYOMA 2K27 Home">
+      <span class="orbital-brand__mark" aria-hidden="true"><img class="chapter-logo" src="assets/vvisc-logo.webp" alt="" width="80" height="80"></span>
+      <span class="orbital-brand__text"><strong>VVISC</strong><small>VYOMA 2K27</small></span>
+    </a>
+
+    <button class="orbital-trigger" id="orbitalTrigger" type="button" aria-expanded="false" aria-controls="orbitalOverlay" aria-label="Open orbital navigation menu">
+      <svg class="orbital-trigger__glyph" viewBox="0 0 44 44" width="44" height="44" fill="none" aria-hidden="true">
+        <g class="trig-ring trig-ring--outer">
+          <circle cx="22" cy="22" r="20" stroke="currentColor" stroke-width="1" stroke-dasharray="16 6 3 6" stroke-opacity="0.58"/>
+          <path d="M22 0.8V3.8M22 40.2V43.2M0.8 22H3.8M40.2 22H43.2" stroke="#E8C38B" stroke-width="1.2" stroke-opacity="0.72" stroke-linecap="round"/>
+        </g>
+        <g class="trig-ring trig-ring--inner">
+          <circle cx="22" cy="22" r="14.5" stroke="#8B5CF6" stroke-width="0.95" stroke-dasharray="10 6" stroke-opacity="0.52"/>
+          <circle class="trig-orbit-dot" cx="36.5" cy="22" r="1.8" fill="#E8C38B"/>
+          <circle cx="7.5" cy="22" r="1.1" fill="#60A5FA" fill-opacity="0.75"/>
+        </g>
+        <line class="trig-line trig-line--top" x1="14" y1="19" x2="30" y2="19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <line class="trig-line trig-line--bot" x1="16.5" y1="25" x2="27.5" y2="25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <a class="cosmic-register" id="globalRegisterBtn" href="register.html" aria-label="Register Now for VYOMA 2K27">
+      <span class="cosmic-register__gradient" aria-hidden="true"></span>
+      <span class="cosmic-register__sheen" aria-hidden="true"></span>
+      <span class="cosmic-register__sweep" aria-hidden="true"></span>
+      <span class="cosmic-register__cursor-glow" aria-hidden="true"></span>
+      <span class="cosmic-register__particles" aria-hidden="true"><i></i><i></i></span>
+      <span class="cosmic-register__emblem" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+          <g class="reg-orbit-outer">
+            <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="1" stroke-dasharray="14 5 3 5" stroke-opacity="0.72"/>
+            <circle cx="26" cy="14" r="1.3" fill="currentColor"/>
+          </g>
+          <ellipse class="reg-orbit-inner" cx="14" cy="14" rx="11" ry="4.2" transform="rotate(-28 14 14)" stroke="var(--reg-secondary)" stroke-width="1" stroke-opacity="0.75"/>
+          <path class="reg-star" d="M14 6.5L15.7 12.3L21.5 14L15.7 15.7L14 21.5L12.3 15.7L6.5 14L12.3 12.3L14 6.5Z" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="cosmic-register__label">
+        <span class="label-primary">Register Now</span>
+        <span class="label-alt" aria-hidden="true">Join the Mission</span>
+        <span class="label-mobile" aria-hidden="true">Register</span>
+      </span>
+      <span class="cosmic-register__arrow" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 11.5L11.5 4.5"/>
+          <path d="M5.5 4.5H11.5V10.5"/>
+        </svg>
+      </span>
+      <span class="cosmic-register__ripple" aria-hidden="true"></span>
+    </a>
+
+    <button class="theme-toggle is-light" id="themeToggle" type="button" role="switch" aria-checked="true" aria-label="Toggle Light and Dark mode">
+      <svg class="theme-toggle__track-marks" viewBox="0 0 82 38" width="82" height="38" fill="none" aria-hidden="true">
+        <line x1="36" y1="6" x2="36" y2="9" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="41" y1="5" x2="41" y2="9.5" stroke="currentColor" stroke-width="1" stroke-opacity="0.5"/>
+        <line x1="46" y1="6" x2="46" y2="9" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="36" y1="29" x2="36" y2="32" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="41" y1="28.5" x2="41" y2="33" stroke="currentColor" stroke-width="1" stroke-opacity="0.5"/>
+        <line x1="46" y1="29" x2="46" y2="32" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+      </svg>
+      <span class="theme-toggle__thumb" aria-hidden="true"></span>
+      <span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4"/>
+          <g class="sun-rays">
+            <path d="M12 2.5V4.8M12 19.2V21.5M2.5 12H4.8M19.2 12H21.5M5.3 5.3L6.9 6.9M17.1 17.1L18.7 18.7M18.7 5.3L17.1 6.9M6.9 17.1L5.3 18.7"/>
+          </g>
+        </svg>
+      </span>
+      <span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19.5 14.2A7.5 7.5 0 0 1 9.8 4.5a7.5 7.5 0 1 0 9.7 9.7z"/>
+          <path class="moon-star" d="M16.5 4.2L17.1 5.9L18.8 6.5L17.1 7.1L16.5 8.8L15.9 7.1L14.2 6.5L15.9 5.9L16.5 4.2Z" fill="currentColor" stroke="none"/>
+          <circle class="moon-twinkle" cx="19.5" cy="9.5" r="0.9" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+    </button>
+
+    <div class="progress" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <!-- 1. Animated Cosmic Schedule Hero -->
+    <section class="schedule-hero" id="scheduleHero" aria-label="VYOMA 2K27 Event Schedule Hero">
+      <div class="schedule-hero__cosmos" aria-hidden="true">
+        <canvas id="scheduleStarCanvas" class="schedule-hero__canvas"></canvas>
+        <div class="schedule-hero__nebula"></div>
+        <div class="schedule-planet schedule-planet--gold"></div>
+        <div class="schedule-planet schedule-planet--cyan"></div>
+        <div class="schedule-shooting-star schedule-shooting-star--1"></div>
+        <div class="schedule-shooting-star schedule-shooting-star--2"></div>
+        <div class="schedule-particles">
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <svg class="schedule-hero__rings" viewBox="0 0 800 800" fill="none">
+          <circle class="sched-ring sched-ring--outer" cx="400" cy="400" r="340" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="18 10 4 10"/>
+          <ellipse class="sched-ring sched-ring--tilt" cx="400" cy="400" rx="385" ry="155" transform="rotate(-18 400 400)" stroke="#E8C38B" stroke-opacity="0.22" stroke-width="1.1" stroke-dasharray="28 14"/>
+          <circle class="sched-ring sched-ring--inner" cx="400" cy="400" r="245" stroke="#8B5CF6" stroke-opacity="0.24" stroke-width="1" stroke-dasharray="10 8"/>
+        </svg>
+      </div>
+
+      <div class="schedule-hero__inner">
+        <div class="hero-institutions sched-hero-item" style="--sched-delay: 0ms">
+          <div class="institution-lockup">
+            <img class="chapter-logo" src="assets/vvisc-logo.webp" alt="VVISC logo" width="80" height="80">
+            <span class="institution-divider" aria-hidden="true"></span>
+            <img class="university-logo" src="assets/vvitu-logo.webp" alt="VVIT University logo" width="120" height="80">
+          </div>
+          <span>VVISC – IUCEE STUDENT CHAPTER</span>
+        </div>
+
+        <div class="schedule-clock-emblem sched-hero-item" style="--sched-delay: 80ms" aria-hidden="true">
+          <svg viewBox="0 0 88 88" width="76" height="76" fill="none">
+            <circle cx="44" cy="44" r="39" stroke="url(#schedClockGrad)" stroke-width="1.5" stroke-dasharray="12 6"/>
+            <circle cx="44" cy="44" r="31" stroke="currentColor" stroke-opacity="0.26" stroke-width="1"/>
+            <rect x="27" y="29" width="34" height="30" rx="6" stroke="#E8C38B" stroke-width="1.6"/>
+            <path d="M35 24v8M53 24v8M27 38h34" stroke="#E8C38B" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="44" cy="49" r="6.5" stroke="#38BDF8" stroke-width="1.5"/>
+            <path d="M44 45.5v3.5l2.4 1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="schedClockGrad" x1="8" y1="8" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#E8C38B"/>
+                <stop offset="0.5" stop-color="#8B5CF6"/>
+                <stop offset="1" stop-color="#38BDF8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <div class="eyebrow sched-hero-item" style="--sched-delay: 140ms">VYOMA 2K27 · 22–24 JANUARY 2027 · VVIT UNIVERSITY</div>
+        <h1 class="schedule-hero__title sched-hero-item" style="--sched-delay: 200ms">Three Days. One Future.</h1>
+        <p class="schedule-hero__sub sched-hero-item" style="--sched-delay: 280ms">Your Journey Beyond Boundaries Begins Here.</p>
+        <p class="schedule-hero__desc sched-hero-item" style="--sched-delay: 340ms">Three days of innovation, collaboration and celebration · Organised by VVISC – IUCEE Student Chapter, VVIT University.</p>
+
+        <div class="schedule-live-pill sched-hero-item" id="scheduleLiveStatus" style="--sched-delay: 380ms" aria-live="polite">
+          <span class="schedule-live-dot" aria-hidden="true"></span>
+          <span class="schedule-live-text">Upcoming · Starts 22 January 2027 · 08:00 AM IST</span>
+        </div>
+
+        <div class="schedule-hero__days sched-hero-item" style="--sched-delay: 440ms">
+          <button type="button" class="schedule-day-chip schedule-day-chip--gold" data-jump-day="1">
+            <small>Day 01 · Fri, 22 Jan</small>
+            <strong>Ignite the Ideas</strong>
+          </button>
+          <button type="button" class="schedule-day-chip schedule-day-chip--purple" data-jump-day="2">
+            <small>Day 02 · Sat, 23 Jan</small>
+            <strong>Build Beyond Boundaries</strong>
+          </button>
+          <button type="button" class="schedule-day-chip schedule-day-chip--cyan" data-jump-day="3">
+            <small>Day 03 · Sun, 24 Jan</small>
+            <strong>Celebrate Innovation</strong>
+          </button>
+        </div>
+
+        <div class="schedule-hero__cta sched-hero-item" style="--sched-delay: 500ms">
+          <button type="button" class="btn-cinema btn-cinema--primary" id="exploreScheduleBtn">
+            Explore Schedule <span aria-hidden="true">↓</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Interactive Schedule Filter & Export Controls -->
+    <div class="schedule-controls-deck" id="scheduleStickyBar" role="region" aria-label="Schedule navigation and export controls">
+      <div class="schedule-sticky-bar__inner">
+        <div class="schedule-active-readout">
+          <span class="schedule-ist-badge" id="scheduleStickyLiveText">IST (Asia/Kolkata)</span>
+        </div>
+
+        <div class="schedule-day-tabs" role="tablist" aria-label="Filter or jump by festival day">
+          <button type="button" class="pill active" role="tab" aria-selected="true" data-day-filter="all">Show All Days</button>
+          <button type="button" class="pill" role="tab" aria-selected="false" data-day-filter="1">Day 1</button>
+          <button type="button" class="pill" role="tab" aria-selected="false" data-day-filter="2">Day 2</button>
+          <button type="button" class="pill" role="tab" aria-selected="false" data-day-filter="3">Day 3</button>
+        </div>
+
+        <div class="schedule-export-actions">
+          <button type="button" class="pill" id="scheduleAddCalendarBtn" aria-label="Download VYOMA 2K27 schedule as ICS calendar file">
+            Add to Calendar (.ics)
+          </button>
+          <button type="button" class="pill" id="schedulePrintPdfBtn" aria-label="Print or save schedule as PDF">
+            Download PDF
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Active-Day Indicator Pill (positioned cleanly at bottom center, clear of top HUD) -->
+    <div class="schedule-floating-day" id="scheduleFloatingDay" hidden aria-live="polite">
+      <span class="schedule-active-badge" id="activeDayIndicator">DAY 01 · IGNITE THE IDEAS · FRI 22 JAN</span>
+    </div>
+
+    <!-- 3. Cosmic Mission Path + Three-Day Interactive Timeline -->
+    <section class="schedule-mission" id="scheduleMission" aria-label="Three-Day Cosmic Mission Timeline">
+      <div class="schedule-mission__inner" id="scheduleTimelineStage">
+        <!-- Continuous SVG Energy Spine -->
+        <div class="schedule-spine" aria-hidden="true">
+          <svg class="schedule-spine__svg" id="schedulePathSvg" viewBox="0 0 120 1200" preserveAspectRatio="none" fill="none">
+            <path class="schedule-spine__track" id="schedulePathTrack" d="M60 12 C88 180 32 340 60 520 C88 700 32 880 60 1188" stroke="currentColor" stroke-opacity="0.16" stroke-width="2" stroke-dasharray="6 8"/>
+            <path class="schedule-spine__progress" id="schedulePathProgress" d="M60 12 C88 180 32 340 60 520 C88 700 32 880 60 1188" stroke="url(#scheduleSpineGrad)" stroke-width="3.5" stroke-linecap="round"/>
+            <g id="schedulePathGlowDot" transform="translate(60, 12)">
+              <circle r="11" fill="#E8C38B" fill-opacity="0.24"/>
+              <circle r="5" fill="#FFFFFF" stroke="#E8C38B" stroke-width="2"/>
+            </g>
+            <defs>
+              <linearGradient id="scheduleSpineGrad" x1="60" y1="12" x2="60" y2="1188" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#E8C38B"/>
+                <stop offset="48%" stop-color="#8B5CF6"/>
+                <stop offset="85%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#E8C38B"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <!-- DAY 01 — IGNITE THE IDEAS -->
+        <section class="schedule-day-section schedule-day-section--gold" id="day-1" data-day-section="1" aria-labelledby="day1Heading">
+          <header class="schedule-day-header">
+            <span class="schedule-day-orb" aria-hidden="true">01</span>
+            <div class="schedule-day-meta">
+              <div class="eyebrow">DAY 01 · IGNITE THE IDEAS · FRIDAY, 22 JANUARY 2027</div>
+              <h2 id="day1Heading">Ignite the Ideas</h2>
+              <p>Begin the journey with registrations, inauguration, track exploration and mentor interactions.</p>
+            </div>
+          </header>
+
+          <div class="schedule-cards-flow">
+            <article class="schedule-card schedule-card--left" data-sched-id="d1-01" data-start="2027-01-22T08:00:00+05:30" data-end="2027-01-22T09:30:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+                </span>
+                <span class="schedule-card__time">08:00 AM – 09:30 AM</span>
+                <span class="schedule-card__duration">1 hr 30 min</span>
+              </div>
+              <span class="schedule-card__cat">Check-In</span>
+              <h3>Registrations</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--right schedule-card--highlight" data-sched-id="d1-02" data-start="2027-01-22T09:30:00+05:30" data-end="2027-01-22T11:30:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5L14.3 9l6.7.5-5.1 4.4 1.6 6.6L12 17l-5.5 3.5 1.6-6.6L3 9.5 9.7 9 12 2.5Z"/></svg>
+                </span>
+                <span class="schedule-card__time">09:30 AM – 11:30 AM</span>
+                <span class="schedule-card__duration">2 hrs</span>
+              </div>
+              <span class="schedule-card__cat">Opening Ceremony</span>
+              <h3>Inauguration</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--left schedule-card--quiet" data-sched-id="d1-03" data-start="2027-01-22T11:30:00+05:30" data-end="2027-01-22T11:40:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M7 2v3M11 2v3"/></svg>
+                </span>
+                <span class="schedule-card__time">11:30 AM – 11:40 AM</span>
+                <span class="schedule-card__duration">10 min</span>
+              </div>
+              <span class="schedule-card__cat">Break</span>
+              <h3>Break</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--right" data-sched-id="d1-04" data-start="2027-01-22T11:40:00+05:30" data-end="2027-01-22T13:00:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"/><polygon points="22 7 17 10.5 17 13.5 22 17 22 7"/></svg>
+                </span>
+                <span class="schedule-card__time">11:40 AM – 01:00 PM</span>
+                <span class="schedule-card__duration">1 hr 20 min</span>
+              </div>
+              <span class="schedule-card__cat">Documentary Session</span>
+              <h3>Documentary Session 1 — Know About the Tracks</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--left schedule-card--quiet" data-sched-id="d1-05" data-start="2027-01-22T13:00:00+05:30" data-end="2027-01-22T14:00:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3v18M17 3c2.5 2.5 3 5.5 3 8h-3"/></svg>
+                </span>
+                <span class="schedule-card__time">01:00 PM – 02:00 PM</span>
+                <span class="schedule-card__duration">1 hr</span>
+              </div>
+              <span class="schedule-card__cat">Break</span>
+              <h3>Lunch</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--right schedule-card--highlight" data-sched-id="d1-06" data-start="2027-01-22T14:00:00+05:30" data-end="2027-01-22T16:40:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a3.5 3.5 0 0 1 0 6.75"/></svg>
+                </span>
+                <span class="schedule-card__time">02:00 PM – 04:40 PM</span>
+                <span class="schedule-card__duration">2 hrs 40 min</span>
+              </div>
+              <span class="schedule-card__cat">Mentoring</span>
+              <h3>Interaction with Mentors &amp; Participants</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--left schedule-card--quiet" data-sched-id="d1-07" data-start="2027-01-22T16:40:00+05:30" data-end="2027-01-22T17:00:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/></svg>
+                </span>
+                <span class="schedule-card__time">04:40 PM – 05:00 PM</span>
+                <span class="schedule-card__duration">20 min</span>
+              </div>
+              <span class="schedule-card__cat">Break</span>
+              <h3>Break</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--right" data-sched-id="d1-08" data-start="2027-01-22T17:00:00+05:30" data-end="2027-01-22T18:00:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+                </span>
+                <span class="schedule-card__time">05:00 PM – 06:00 PM</span>
+                <span class="schedule-card__duration">1 hr</span>
+              </div>
+              <span class="schedule-card__cat">Innovation Activity</span>
+              <h3>Activity 1</h3>
+            </article>
+          </div>
+        </section>
+
+        <!-- DAY 02 — BUILD BEYOND BOUNDARIES -->
+        <section class="schedule-day-section schedule-day-section--purple" id="day-2" data-day-section="2" aria-labelledby="day2Heading">
+          <header class="schedule-day-header">
+            <span class="schedule-day-orb" aria-hidden="true">02</span>
+            <div class="schedule-day-meta">
+              <div class="eyebrow">DAY 02 · BUILD BEYOND BOUNDARIES · SATURDAY, 23 JANUARY 2027</div>
+              <h2 id="day2Heading">Build Beyond Boundaries</h2>
+              <p>Continue exploring ideas through innovation sessions, collaboration and cultural celebrations.</p>
+            </div>
+          </header>
+
+          <div class="schedule-cards-flow">
+            <article class="schedule-card schedule-card--left" data-sched-id="d2-01" data-start="2027-01-23T09:30:00+05:30" data-end="2027-01-23T11:30:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.3 1 2.3h6c0-1 .3-1.7 1-2.3A7 7 0 0 0 12 2Z"/></svg>
+                </span>
+                <span class="schedule-card__time">09:30 AM – 11:30 AM</span>
+                <span class="schedule-card__duration">2 hrs</span>
+              </div>
+              <span class="schedule-card__cat">Innovation Session</span>
+              <h3>Session 2</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--right schedule-card--quiet" data-sched-id="d2-02" data-start="2027-01-23T11:30:00+05:30" data-end="2027-01-23T11:40:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/></svg>
+                </span>
+                <span class="schedule-card__time">11:30 AM – 11:40 AM</span>
+                <span class="schedule-card__duration">10 min</span>
+              </div>
+              <span class="schedule-card__cat">Break</span>
+              <h3>Break</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--left" data-sched-id="d2-03" data-start="2027-01-23T11:40:00+05:30" data-end="2027-01-23T13:00:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                </span>
+                <span class="schedule-card__time">11:40 AM – 01:00 PM</span>
+                <span class="schedule-card__duration">1 hr 20 min</span>
+              </div>
+              <span class="schedule-card__cat">Innovation Session</span>
+              <h3>Session 3</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--right schedule-card--quiet" data-sched-id="d2-04" data-start="2027-01-23T13:00:00+05:30" data-end="2027-01-23T14:00:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3v18M17 3c2.5 2.5 3 5.5 3 8h-3"/></svg>
+                </span>
+                <span class="schedule-card__time">01:00 PM – 02:00 PM</span>
+                <span class="schedule-card__duration">1 hr</span>
+              </div>
+              <span class="schedule-card__cat">Break</span>
+              <h3>Lunch</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--left" data-sched-id="d2-05" data-start="2027-01-23T14:00:00+05:30" data-end="2027-01-23T17:00:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M4.5 12v6.5L12 22l7.5-3.5V12"/></svg>
+                </span>
+                <span class="schedule-card__time">02:00 PM – 05:00 PM</span>
+                <span class="schedule-card__duration">3 hrs</span>
+              </div>
+              <span class="schedule-card__cat">Innovation Session</span>
+              <h3>Session 4</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--right schedule-card--quiet" data-sched-id="d2-06" data-start="2027-01-23T17:00:00+05:30" data-end="2027-01-23T17:10:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/></svg>
+                </span>
+                <span class="schedule-card__time">05:00 PM – 05:10 PM</span>
+                <span class="schedule-card__duration">10 min</span>
+              </div>
+              <span class="schedule-card__cat">Break</span>
+              <h3>Break</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--left schedule-card--highlight schedule-card--culturals" data-sched-id="d2-07" data-start="2027-01-23T17:10:00+05:30" data-end="2027-01-23T18:30:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                </span>
+                <span class="schedule-card__time">05:10 PM – 06:30 PM</span>
+                <span class="schedule-card__duration">1 hr 20 min</span>
+              </div>
+              <span class="schedule-card__cat">Cultural Celebration</span>
+              <h3>Culturals</h3>
+              <div class="culturals-waveforms" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- DAY 03 — CELEBRATE INNOVATION -->
+        <section class="schedule-day-section schedule-day-section--cyan" id="day-3" data-day-section="3" aria-labelledby="day3Heading">
+          <header class="schedule-day-header">
+            <span class="schedule-day-orb" aria-hidden="true">03</span>
+            <div class="schedule-day-meta">
+              <div class="eyebrow">DAY 03 · CELEBRATE INNOVATION · SUNDAY, 24 JANUARY 2027</div>
+              <h2 id="day3Heading">Celebrate Innovation</h2>
+              <p>Showcase the participants' ideas, celebrate achievements and conclude VYOMA 2K27.</p>
+            </div>
+          </header>
+
+          <div class="schedule-cards-flow">
+            <article class="schedule-card schedule-card--right" data-sched-id="d3-01" data-start="2027-01-24T09:00:00+05:30" data-end="2027-01-24T10:00:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </span>
+                <span class="schedule-card__time">09:00 AM – 10:00 AM</span>
+                <span class="schedule-card__duration">1 hr</span>
+              </div>
+              <span class="schedule-card__cat">Track Media</span>
+              <h3>Trackwise Photoshoots</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--left schedule-card--highlight" data-sched-id="d3-02" data-start="2027-01-24T10:00:00+05:30" data-end="2027-01-24T13:00:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                </span>
+                <span class="schedule-card__time">10:00 AM – 01:00 PM</span>
+                <span class="schedule-card__duration">3 hrs</span>
+              </div>
+              <span class="schedule-card__cat">Jury Pitch &amp; Demo</span>
+              <h3>Presentations &amp; Evaluations</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--right schedule-card--quiet" data-sched-id="d3-03" data-start="2027-01-24T13:00:00+05:30" data-end="2027-01-24T14:00:00+05:30">
+              <span class="schedule-node-dot" aria-hidden="true"></span>
+              <div class="schedule-card__top">
+                <span class="schedule-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3v18M17 3c2.5 2.5 3 5.5 3 8h-3"/></svg>
+                </span>
+                <span class="schedule-card__time">01:00 PM – 02:00 PM</span>
+                <span class="schedule-card__duration">1 hr</span>
+              </div>
+              <span class="schedule-card__cat">Break</span>
+              <h3>Lunch Break</h3>
+            </article>
+
+            <article class="schedule-card schedule-card--center schedule-card--awards" data-sched-id="d3-04" data-start="2027-01-24T14:00:00+05:30" data-end="2027-01-24T16:00:00+05:30">
+              <span class="schedule-node-dot schedule-node-dot--finale" aria-hidden="true"></span>
+              <div class="awards-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="awards-trophy" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 12h28v16c0 9-6.3 16-14 16s-14-7-14-16V12Z"/>
+                  <path d="M18 18H10c0 6 3 10 8 11M46 18h8c0 6-3 10-8 11"/>
+                  <path d="M32 44v10M22 54h20"/>
+                  <path d="M32 20l1.6 4.2 4.4 1.1-4.4 1.2L32 30.8l-1.6-4.3-4.4-1.2 4.4-1.1L32 20Z" fill="currentColor" stroke="none"/>
+                </svg>
+              </div>
+              <div class="schedule-card__top">
+                <span class="schedule-card__time">02:00 PM – 04:00 PM</span>
+                <span class="schedule-card__duration">2 hrs</span>
+              </div>
+              <span class="schedule-card__cat">Championship Finale</span>
+              <h3>Awards &amp; Ceremonies</h3>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 4. Closing Statement & Mission Actions -->
+    <section class="schedule-finale reveal" id="scheduleFinale" aria-label="Schedule Finale">
+      <div class="eyebrow">22–24 JANUARY 2027 · VVIT UNIVERSITY</div>
+      <h2>Three Days of Innovation. A Lifetime of Inspiration.</h2>
+      <p>Carry your momentum from ideation to showcase with VVISC – IUCEE Student Chapter.</p>
+      <div class="join-actions">
+        <a class="pill primary" href="register.html">Register Now ↗</a>
+        <a class="pill" href="tracks.html">Explore Tracks &amp; Challenges ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <button type="button" class="schedule-back-top" id="scheduleBackToTop" aria-label="Back to top of Schedule" hidden>
+    ↑ Top
+  </button>
+
+  <footer>
+    <div class="footer-institutions">
+      <div class="institution-lockup">
+        <img class="chapter-logo" src="assets/vvisc-logo.webp" alt="VVISC logo" width="80" height="80">
+        <span class="institution-divider" aria-hidden="true"></span>
+        <img class="university-logo" src="assets/vvitu-logo.webp" alt="VVIT University logo" width="120" height="80">
+      </div>
+      <div>
+        <strong>VVISC · IUCEE Student Chapter</strong>
+        <small>VVIT University</small>
+      </div>
+    </div>
+    <span>VYOMA 2K27 · VVISC IUCEE Student Chapter · VVITU</span>
+    <div class="footer-links">
+      <a href="schedule.html">Schedule</a>
+      <a href="track-registration.html">Track Registration</a>
+      <a href="https://www.instagram.com/vvisc_vvitu/">@vvisc_vvitu ↗</a>
+      <a class="footer-signin" href="admin-login.html">Sign In</a>
+    </div>
+  </footer>
+</body>
+</html>

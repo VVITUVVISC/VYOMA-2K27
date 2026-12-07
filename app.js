@@ -77,7 +77,7 @@
       {
         id: 'tracks',
         num: '03',
-        label: 'Tracks',
+        label: 'Tracks & Challenges',
         href: 'tracks.html',
         icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" aria-hidden="true">
           <ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(32 12 12)"/>
@@ -86,15 +86,15 @@
         </svg>`
       },
       {
-        id: 'challenges',
+        id: 'schedule',
         num: '04',
-        label: 'Challenges',
-        href: 'challenges.html',
-        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.6" transform="rotate(0 12 12)"/>
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.6" transform="rotate(60 12 12)"/>
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.6" transform="rotate(120 12 12)"/>
-          <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>
+        label: 'Schedule',
+        href: 'schedule.html',
+        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3.5" y="5" width="17" height="15.5" rx="3"/>
+          <path d="M8 3V6.5M16 3V6.5M3.5 9.5H20.5"/>
+          <circle cx="12" cy="14.5" r="3"/>
+          <path d="M12 13v1.6l1.2.8"/>
         </svg>`
       },
       {
@@ -300,8 +300,8 @@
     function detectRouteIndex() {
       const file = getCurrentFileName();
       const hash = window.location.hash.toLowerCase();
-      if (file === 'tracks.html') return 2;
-      if (file === 'challenges.html') return 3;
+      if (file === 'tracks.html' || file === 'challenges.html') return 2;
+      if (file === 'schedule.html') return 3;
       if (file === 'events.html' || file === 'experience.html') return 4;
       if (file === 'register.html') return 5;
       if (file === 'track-registration.html' || file === 'check-status.html' || file === 'tract-register.html') return 6;
@@ -1705,35 +1705,85 @@
   ];
 
   if (document.querySelector('#bank')) {
-    let activeBank = 0;
+    let activeBank = 'all';
     const searchInput = document.querySelector('#search');
     const resultEl = document.querySelector('#result');
     const bankEl = document.querySelector('#bank');
+    const filterButtons = [...document.querySelectorAll('[data-bank]')];
 
-    function renderBank() {
-      const q = searchInput.value.toLowerCase();
-      const rows = banks[activeBank]
-        .map((x, i) => [x, i])
-        .filter(([x]) => x.join(' ').toLowerCase().includes(q));
-      resultEl.textContent = `${rows.length} challenges`;
-      bankEl.innerHTML = rows
-        .map(
-          ([x, i]) =>
-            `<article class="tile"><small>${activeBank ? 'ALC' : 'DTD'}-0${i + 1}</small><h3>${x[0]}</h3><p>${x[1]}</p></article>`
-        )
-        .join('');
+    function getTrackEntries() {
+      if (activeBank === 'all') {
+        return [
+          ...banks[0].map((pair, idx) => ({ trackIdx: 0, code: `DTD-0${idx + 1}`, trackName: 'Dune to Dawn', tagClass: 'challenge-track-tag--dune', pair })),
+          ...banks[1].map((pair, idx) => ({ trackIdx: 1, code: `ALC-0${idx + 1}`, trackName: 'Alchemy', tagClass: 'challenge-track-tag--alchemy', pair }))
+        ];
+      }
+      const bIdx = Number(activeBank) === 1 ? 1 : 0;
+      return banks[bIdx].map((pair, idx) => ({
+        trackIdx: bIdx,
+        code: `${bIdx ? 'ALC' : 'DTD'}-0${idx + 1}`,
+        trackName: bIdx ? 'Alchemy' : 'Dune to Dawn',
+        tagClass: bIdx ? 'challenge-track-tag--alchemy' : 'challenge-track-tag--dune',
+        pair
+      }));
     }
 
-    document.querySelectorAll('[data-bank]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeBank = Number(btn.dataset.bank);
-        document.querySelectorAll('[data-bank]').forEach((x) => x.classList.toggle('active', x === btn));
-        renderBank();
+    function renderBank() {
+      const q = (searchInput?.value || '').toLowerCase().trim();
+      const rows = getTrackEntries().filter(
+        (entry) => entry.pair.join(' ').toLowerCase().includes(q) || entry.trackName.toLowerCase().includes(q) || entry.code.toLowerCase().includes(q)
+      );
+      if (resultEl) resultEl.textContent = `${rows.length} challenge${rows.length === 1 ? '' : 's'}`;
+      bankEl.innerHTML = rows.length
+        ? rows
+            .map(
+              (entry, animIdx) => `
+              <article class="tile" style="animation-delay:${Math.min(animIdx * 28, 280)}ms">
+                <div class="challenge-tile-head">
+                  <small>${entry.code}</small>
+                  <span class="challenge-track-tag ${entry.tagClass}">${entry.trackName}</span>
+                </div>
+                <h3>${entry.pair[0]}</h3>
+                <p>${entry.pair[1]}</p>
+                <a class="challenge-tile-cta" href="register.html?track=${entry.trackIdx}">Register with Track ↗</a>
+              </article>`
+            )
+            .join('')
+        : `<div class="tile" style="grid-column:1/-1;text-align:center;"><h3>No matching problem statements</h3><p>Try clearing your search or switching tracks above.</p></div>`;
+    }
+
+    function setBankFilter(nextBank) {
+      activeBank = String(nextBank) === '0' || String(nextBank) === '1' ? String(nextBank) : 'all';
+      filterButtons.forEach((x) => {
+        const isMatch = String(x.dataset.bank) === activeBank;
+        x.classList.toggle('active', isMatch);
+        x.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+      });
+      renderBank();
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => setBankFilter(btn.dataset.bank));
+    });
+
+    document.querySelectorAll('[data-jump-bank]').forEach((jumpBtn) => {
+      jumpBtn.addEventListener('click', () => {
+        setBankFilter(jumpBtn.dataset.jumpBank);
+        const challengesSec = document.getElementById('challenges');
+        if (challengesSec) {
+          challengesSec.scrollIntoView({ behavior: prefersReducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+        }
       });
     });
 
-    searchInput.addEventListener('input', renderBank);
-    renderBank();
+    const params = new URLSearchParams(window.location.search);
+    const hashLower = window.location.hash.toLowerCase();
+    if (params.get('track') === '0' || hashLower === '#dune-challenges') setBankFilter('0');
+    else if (params.get('track') === '1' || hashLower === '#alchemy-challenges') setBankFilter('1');
+    else if (filterButtons.some((b) => String(b.dataset.bank) === 'all')) setBankFilter('all');
+    else setBankFilter('0');
+
+    if (searchInput) searchInput.addEventListener('input', renderBank);
   }
 
   const formatsEl = document.querySelector('#formats');
@@ -3682,5 +3732,344 @@
     }
 
     hydrateDynamicEventsFromSupabase();
+  }
+
+  /* ========================================================================
+     10. Animated Cosmic Event Schedule Page (schedule.html)
+     ======================================================================== */
+  if (document.body.classList.contains('schedule-page')) {
+    const heroCanvas = document.getElementById('scheduleStarCanvas');
+    const heroSection = document.getElementById('scheduleHero');
+    const pathProgress = document.getElementById('schedulePathProgress');
+    const glowDot = document.getElementById('schedulePathGlowDot');
+    const timelineStage = document.getElementById('scheduleTimelineStage');
+    const activeDayBadge = document.getElementById('activeDayIndicator');
+    const liveStatusEl = document.getElementById('scheduleLiveStatus');
+    const stickyLiveEl = document.getElementById('scheduleStickyLiveText');
+    const backTopBtn = document.getElementById('scheduleBackToTop');
+    const daySections = [...document.querySelectorAll('[data-day-section]')];
+    const schedCards = [...document.querySelectorAll('[data-sched-id]')];
+    const DAY_LABELS = {
+      '1': 'DAY 01 · IGNITE THE IDEAS · FRI 22 JAN',
+      '2': 'DAY 02 · BUILD BEYOND BOUNDARIES · SAT 23 JAN',
+      '3': 'DAY 03 · CELEBRATE INNOVATION · SUN 24 JAN'
+    };
+
+    // A. Lightweight Starfield Canvas (pauses outside viewport & respects reduced motion)
+    if (heroCanvas && heroSection && !prefersReducedMotion.matches) {
+      const ctx = heroCanvas.getContext('2d');
+      let heroVisible = true;
+      let rafId = null;
+      const stars = Array.from({ length: 72 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: Math.random() * 1.4 + 0.4,
+        v: Math.random() * 0.00018 + 0.00005,
+        a: Math.random() * Math.PI * 2
+      }));
+
+      const resizeCanvas = () => {
+        const r = heroSection.getBoundingClientRect();
+        heroCanvas.width = Math.max(1, Math.floor(r.width * Math.min(window.devicePixelRatio || 1, 2)));
+        heroCanvas.height = Math.max(1, Math.floor(r.height * Math.min(window.devicePixelRatio || 1, 2)));
+      };
+
+      const renderStars = () => {
+        if (!heroVisible || !ctx) {
+          rafId = null;
+          return;
+        }
+        const { width: w, height: h } = heroCanvas;
+        const isLight = document.documentElement.dataset.theme === 'light';
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          st.y -= st.v;
+          if (st.y < -0.02) st.y = 1.02;
+          st.a += 0.02;
+          const alpha = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(st.a));
+          ctx.beginPath();
+          ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+          ctx.fillStyle = isLight ? `rgba(76, 40, 137, ${(alpha * 0.42).toFixed(2)})` : `rgba(232, 195, 139, ${alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+        rafId = requestAnimationFrame(renderStars);
+      };
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      if ('IntersectionObserver' in window) {
+        const heroIo = new IntersectionObserver((entries) => {
+          heroVisible = Boolean(entries[0]?.isIntersecting);
+          if (heroVisible && !rafId) renderStars();
+        }, { threshold: 0.01 });
+        heroIo.observe(heroSection);
+      }
+      renderStars();
+    }
+
+    // B. SVG Cosmic Mission Path & Bidirectional Scroll Progress
+    const pathLen = pathProgress && typeof pathProgress.getTotalLength === 'function'
+      ? pathProgress.getTotalLength()
+      : 1200;
+
+    if (pathProgress) {
+      pathProgress.style.strokeDasharray = `${pathLen}`;
+      pathProgress.style.strokeDashoffset = `${pathLen}`;
+    }
+
+    function updateMissionPathProgress() {
+      if (!timelineStage) return;
+      const rect = timelineStage.getBoundingClientRect();
+      const total = Math.max(1, rect.height - window.innerHeight * 0.55);
+      const passed = window.innerHeight * 0.45 - rect.top;
+      const pct = Math.max(0, Math.min(1, passed / total));
+
+      if (pathProgress) {
+        pathProgress.style.strokeDashoffset = `${(pathLen * (1 - pct)).toFixed(2)}`;
+      }
+      if (glowDot && pathProgress && typeof pathProgress.getPointAtLength === 'function') {
+        const pt = pathProgress.getPointAtLength(pct * pathLen);
+        glowDot.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+      }
+
+      // Sticky Active-Day Floating Pill Visibility + Active Day Detection
+      const floatingDayEl = document.getElementById('scheduleFloatingDay');
+      const mRect = timelineStage.getBoundingClientRect();
+      if (floatingDayEl) {
+        const inTimeline = mRect.top < window.innerHeight * 0.72 && mRect.bottom > 180;
+        floatingDayEl.hidden = !inTimeline;
+      }
+
+      const visibleDays = daySections.filter((sec) => !sec.hidden);
+      if (visibleDays.length && activeDayBadge) {
+        let activeKey = visibleDays[0].dataset.daySection;
+        const probeY = window.innerHeight * 0.42;
+        visibleDays.forEach((sec) => {
+          if (sec.getBoundingClientRect().top <= probeY) activeKey = sec.dataset.daySection;
+        });
+        activeDayBadge.textContent = DAY_LABELS[activeKey] || activeDayBadge.textContent;
+      }
+
+      if (backTopBtn) {
+        backTopBtn.hidden = window.scrollY < 460;
+      }
+    }
+
+    if (window.gsap && window.ScrollTrigger && timelineStage) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      window.ScrollTrigger.create({
+        trigger: timelineStage,
+        start: 'top 65%',
+        end: 'bottom 55%',
+        scrub: true,
+        onUpdate: () => updateMissionPathProgress()
+      });
+    }
+
+    let schedTick = false;
+    window.addEventListener('scroll', () => {
+      if (!schedTick) {
+        schedTick = true;
+        requestAnimationFrame(() => {
+          schedTick = false;
+          updateMissionPathProgress();
+        });
+      }
+    }, { passive: true });
+    updateMissionPathProgress();
+
+    // C. Performant Card Entrance (safe fallback even if IO/GSAP disabled)
+    if (!prefersReducedMotion.matches && 'IntersectionObserver' in window) {
+      schedCards.forEach((c) => {
+        const r = c.getBoundingClientRect();
+        if (r.top > window.innerHeight * 0.92) c.classList.add('will-reveal');
+      });
+      const cardIo = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add('is-visible');
+            cardIo.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+      schedCards.forEach((c) => cardIo.observe(c));
+    }
+
+    // D. Interactive Day Filtering, Hero Jump Chips & Back to Top
+    const dayFilterBtns = [...document.querySelectorAll('[data-day-filter]')];
+    function setDayFilter(dayVal) {
+      const chosen = String(dayVal || 'all');
+      dayFilterBtns.forEach((b) => {
+        const match = b.dataset.dayFilter === chosen;
+        b.classList.toggle('active', match);
+        b.setAttribute('aria-selected', match ? 'true' : 'false');
+      });
+      daySections.forEach((sec) => {
+        sec.hidden = chosen !== 'all' && sec.dataset.daySection !== chosen;
+      });
+      schedCards.forEach((c) => c.classList.add('is-visible'));
+      if (chosen !== 'all' && activeDayBadge) {
+        activeDayBadge.textContent = DAY_LABELS[chosen] || '';
+      }
+      updateMissionPathProgress();
+      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    }
+
+    dayFilterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const day = btn.dataset.dayFilter;
+        setDayFilter(day);
+        const missionEl = document.getElementById('scheduleMission');
+        if (missionEl) {
+          missionEl.scrollIntoView({ behavior: prefersReducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-jump-day]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const dayNum = chip.dataset.jumpDay;
+        setDayFilter('all');
+        const targetDay = document.getElementById(`day-${dayNum}`);
+        if (targetDay) {
+          targetDay.scrollIntoView({ behavior: prefersReducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    const exploreBtn = document.getElementById('exploreScheduleBtn');
+    if (exploreBtn) {
+      exploreBtn.addEventListener('click', () => {
+        setDayFilter('all');
+        const day1 = document.getElementById('day-1');
+        if (day1) day1.scrollIntoView({ behavior: prefersReducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+      });
+    }
+
+    if (backTopBtn) {
+      backTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion.matches ? 'auto' : 'smooth' });
+      });
+    }
+
+    // E. Real-Time Asia/Kolkata (IST) Festival Progress Tracker
+    const EVENT_START_MS = Date.parse('2027-01-22T08:00:00+05:30');
+    const EVENT_END_MS = Date.parse('2027-01-24T16:00:00+05:30');
+    const parsedActivities = schedCards.map((el) => ({
+      el,
+      id: el.dataset.schedId,
+      title: el.querySelector('h3')?.textContent?.trim() || '',
+      timeLabel: el.querySelector('.schedule-card__time')?.textContent?.trim() || '',
+      cat: el.querySelector('.schedule-card__cat')?.textContent?.trim() || 'VYOMA 2K27',
+      startStr: el.dataset.start,
+      endStr: el.dataset.end,
+      startMs: Date.parse(el.dataset.start || ''),
+      endMs: Date.parse(el.dataset.end || '')
+    }));
+
+    function updateIstScheduleStatus(nowMs = Date.now()) {
+      schedCards.forEach((c) => c.classList.remove('is-live-session'));
+      if (liveStatusEl) liveStatusEl.classList.remove('is-live');
+
+      const textSpan = liveStatusEl?.querySelector('.schedule-live-text');
+      if (nowMs < EVENT_START_MS) {
+        const diffDays = Math.floor((EVENT_START_MS - nowMs) / 86400000);
+        const msg = diffDays > 0
+          ? `Upcoming · Starts 22 Jan 2027 · 08:00 AM IST (${diffDays}d remaining)`
+          : 'Upcoming · Starts 22 January 2027 · 08:00 AM IST';
+        if (textSpan) textSpan.textContent = msg;
+        if (stickyLiveEl) stickyLiveEl.textContent = 'Upcoming · 22–24 Jan 2027 (IST)';
+        return;
+      }
+
+      if (nowMs > EVENT_END_MS) {
+        if (textSpan) textSpan.textContent = 'Event Completed · VYOMA 2K27 Concluded';
+        if (stickyLiveEl) stickyLiveEl.textContent = 'Event Completed';
+        return;
+      }
+
+      const active = parsedActivities.find((a) => nowMs >= a.startMs && nowMs < a.endMs);
+      if (active) {
+        active.el.classList.add('is-live-session');
+        if (liveStatusEl) liveStatusEl.classList.add('is-live');
+        if (textSpan) textSpan.textContent = `Live Now (IST): ${active.title} · ${active.timeLabel}`;
+        if (stickyLiveEl) stickyLiveEl.textContent = `Live: ${active.title}`;
+      } else {
+        const nextUp = parsedActivities.find((a) => a.startMs > nowMs);
+        const nextMsg = nextUp ? `Up Next (IST): ${nextUp.title} (${nextUp.timeLabel})` : 'Event In Progress (IST)';
+        if (textSpan) textSpan.textContent = nextMsg;
+        if (stickyLiveEl) stickyLiveEl.textContent = nextUp ? `Next: ${nextUp.title}` : 'In Progress (IST)';
+      }
+    }
+
+    updateIstScheduleStatus();
+    window.setInterval(() => updateIstScheduleStatus(), 30000);
+
+    // F. Download Calendar (.ics) with Asia/Kolkata VTIMEZONE + Print PDF
+    function toIcsLocalString(isoWithOffset) {
+      // Converts "2027-01-22T08:00:00+05:30" -> "20270122T080000"
+      return String(isoWithOffset || '').slice(0, 19).replace(/[-:]/g, '');
+    }
+
+    function escapeIcsText(val) {
+      return String(val || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    }
+
+    const addCalBtn = document.getElementById('scheduleAddCalendarBtn');
+    if (addCalBtn) {
+      addCalBtn.addEventListener('click', () => {
+        const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//VVISC VVITU//VYOMA 2K27 Schedule//EN',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH',
+          'X-WR-CALNAME:VYOMA 2K27 — VVISC Event Schedule',
+          'X-WR-TIMEZONE:Asia/Kolkata',
+          'BEGIN:VTIMEZONE',
+          'TZID:Asia/Kolkata',
+          'BEGIN:STANDARD',
+          'DTSTART:19700101T000000',
+          'TZOFFSETFROM:+0530',
+          'TZOFFSETTO:+0530',
+          'TZNAME:IST',
+          'END:STANDARD',
+          'END:VTIMEZONE'
+        ];
+
+        parsedActivities.forEach((act) => {
+          if (!act.startStr || !act.endStr) return;
+          lines.push(
+            'BEGIN:VEVENT',
+            `UID:vyoma-2k27-${act.id}@vvisc-vvitu`,
+            `DTSTAMP:${stamp}`,
+            `DTSTART;TZID=Asia/Kolkata:${toIcsLocalString(act.startStr)}`,
+            `DTEND;TZID=Asia/Kolkata:${toIcsLocalString(act.endStr)}`,
+            `SUMMARY:${escapeIcsText(`VYOMA 2K27 — ${act.title}`)}`,
+            `DESCRIPTION:${escapeIcsText(`${act.cat} (${act.timeLabel} IST) · VVISC – IUCEE Student Chapter, VVIT University`)}`,
+            'LOCATION:VVIT University',
+            'END:VEVENT'
+          );
+        });
+
+        lines.push('END:VCALENDAR');
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'VYOMA-2K27-Schedule.ics';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+    }
+
+    const printBtn = document.getElementById('schedulePrintPdfBtn');
+    if (printBtn) {
+      printBtn.addEventListener('click', () => window.print());
+    }
   }
 })();
