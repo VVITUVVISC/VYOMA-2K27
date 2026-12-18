@@ -285,7 +285,7 @@ Deno.serve(async (req: Request) => {
               `Participants: ${data.team_size}\n` +
               `Initial Registration Status: ${String(data.registration_status || 'Pending')}\n\n` +
               `Track Registration Status: ${trackUrl}\n\n` +
-              `22–24 January 2027 · VVITU`
+              `23–25 January 2027 · VVITU`
           })
         });
         if (emailRes.ok) {

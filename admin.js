@@ -2453,8 +2453,8 @@
     (data || []).forEach((r) => { map[r.setting_key] = r.setting_value || {}; });
 
     const regOpen = map.registration_open || { enabled: true, notice: '' };
-    const eventInfo = map.event_info || { title: 'VYOMA 2K27', dates: '22–24 January 2027', venue: 'VVITU' };
-    const contactInfo = map.contact_info || { faculty_coordinator: 'Dr Naveen Ravela', chapter: 'VVISC IUCEE Student Chapter', email: '' };
+    const eventInfo = map.event_info || { title: 'VYOMA 2K27', dates: '23–25 January 2027', venue: 'VVITU' };
+    const contactInfo = map.contact_info || { faculty_coordinator: 'Dr. G. Somasekhar', chapter: 'VVISC IUCEE Student Chapter', email: '' };
     const social = map.social_links || { instagram: 'https://www.instagram.com/vvisc_vvitu/', instagram_handle: '@vvisc_vvitu' };
     const ann = map.announcement || { enabled: false, message: '' };
     const deadline = map.registration_deadline || { label: '18 January 2027', deadline: '' };

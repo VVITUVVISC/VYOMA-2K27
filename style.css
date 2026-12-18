@@ -2286,17 +2286,37 @@ p {
   z-index: 1;
 }
 
+.world-image::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 25% 20%, rgba(212, 175, 55, 0.14), transparent 55%),
+    linear-gradient(180deg, rgba(10, 6, 22, 0.08) 0%, rgba(10, 6, 22, 0.34) 100%);
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.6s ease;
+}
+
+[data-theme="light"] .world-image::after {
+  background:
+    radial-gradient(circle at 25% 20%, rgba(212, 175, 55, 0.1), transparent 55%),
+    linear-gradient(180deg, rgba(25, 16, 46, 0.04) 0%, rgba(25, 16, 46, 0.22) 100%);
+}
+
 .world-image img {
   width: 100%;
   height: 100%;
   position: absolute;
   object-fit: cover;
-  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(0, var(--world-parallax, 0px), 0) scale(1.03);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
   object-position: center;
+  will-change: transform;
 }
 
 .world:hover .world-image img {
-  transform: scale(1.035);
+  transform: translate3d(0, var(--world-parallax, 0px), 0) scale(1.06);
 }
 
 .world-copy {
@@ -6804,6 +6824,138 @@ footer {
   }
 }
 
+/* ============================================================
+   FACULTY COORDINATOR PROFILE CARD (REGISTER & INFO)
+   ============================================================ */
+.faculty-coordinator-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(30, 18, 56, 0.84), rgba(16, 10, 34, 0.92));
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  box-shadow: 0 14px 32px rgba(6, 4, 16, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.35s ease,
+              box-shadow 0.35s ease;
+}
+
+.faculty-coordinator-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(212, 175, 55, 0.68);
+  box-shadow: 0 18px 38px rgba(10, 6, 24, 0.48), 0 0 24px rgba(212, 175, 55, 0.16);
+}
+
+.faculty-coordinator-card__avatar {
+  flex: 0 0 74px;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  padding: 2.5px;
+  background: linear-gradient(135deg, #f3d778, #8b5cf6 60%, #d4af37);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.28);
+  overflow: hidden;
+}
+
+.faculty-coordinator-card__avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  display: block;
+  background: #1a1230;
+}
+
+.faculty-coordinator-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.faculty-coordinator-card__badge {
+  display: inline-flex;
+  align-self: flex-start;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f3d778;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+
+.faculty-coordinator-card__name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink, #f7f4ff);
+}
+
+.faculty-coordinator-card__org {
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--muted, #c4b5fd);
+}
+
+[data-theme="light"] .faculty-coordinator-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(246, 240, 255, 0.92));
+  border-color: rgba(109, 40, 217, 0.22);
+  box-shadow: 0 12px 28px rgba(46, 26, 88, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+[data-theme="light"] .faculty-coordinator-card:hover {
+  border-color: rgba(180, 130, 20, 0.55);
+  box-shadow: 0 16px 34px rgba(46, 26, 88, 0.14), 0 0 20px rgba(212, 175, 55, 0.14);
+}
+
+[data-theme="light"] .faculty-coordinator-card__badge {
+  color: #7c4d00;
+  background: rgba(212, 175, 55, 0.18);
+  border-color: rgba(180, 130, 20, 0.36);
+}
+
+[data-theme="light"] .faculty-coordinator-card__name {
+  color: #211245;
+}
+
+[data-theme="light"] .faculty-coordinator-card__org {
+  color: #5b4980;
+}
+
+@media (max-width: 480px) {
+  .faculty-coordinator-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .faculty-coordinator-card__avatar {
+    flex-basis: 64px;
+    width: 64px;
+    height: 64px;
+  }
+
+  .faculty-coordinator-card__name {
+    font-size: 0.98rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-image img,
+  .world:hover .world-image img,
+  .faculty-coordinator-card,
+  .faculty-coordinator-card:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 
 /* Track Registration Status Page & Animated Progress Timeline */
 .track-form-actions {
@@ -8217,5 +8369,137 @@ footer {
     page-break-inside: avoid;
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+/* ============================================================
+   FACULTY COORDINATOR PROFILE CARD (REGISTER & INFO)
+   ============================================================ */
+.faculty-coordinator-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(30, 18, 56, 0.84), rgba(16, 10, 34, 0.92));
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  box-shadow: 0 14px 32px rgba(6, 4, 16, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.35s ease,
+              box-shadow 0.35s ease;
+}
+
+.faculty-coordinator-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(212, 175, 55, 0.68);
+  box-shadow: 0 18px 38px rgba(10, 6, 24, 0.48), 0 0 24px rgba(212, 175, 55, 0.16);
+}
+
+.faculty-coordinator-card__avatar {
+  flex: 0 0 74px;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  padding: 2.5px;
+  background: linear-gradient(135deg, #f3d778, #8b5cf6 60%, #d4af37);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.28);
+  overflow: hidden;
+}
+
+.faculty-coordinator-card__avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  display: block;
+  background: #1a1230;
+}
+
+.faculty-coordinator-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.faculty-coordinator-card__badge {
+  display: inline-flex;
+  align-self: flex-start;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f3d778;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+
+.faculty-coordinator-card__name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink, #f7f4ff);
+}
+
+.faculty-coordinator-card__org {
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--muted, #c4b5fd);
+}
+
+[data-theme="light"] .faculty-coordinator-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(246, 240, 255, 0.92));
+  border-color: rgba(109, 40, 217, 0.22);
+  box-shadow: 0 12px 28px rgba(46, 26, 88, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+[data-theme="light"] .faculty-coordinator-card:hover {
+  border-color: rgba(180, 130, 20, 0.55);
+  box-shadow: 0 16px 34px rgba(46, 26, 88, 0.14), 0 0 20px rgba(212, 175, 55, 0.14);
+}
+
+[data-theme="light"] .faculty-coordinator-card__badge {
+  color: #7c4d00;
+  background: rgba(212, 175, 55, 0.18);
+  border-color: rgba(180, 130, 20, 0.36);
+}
+
+[data-theme="light"] .faculty-coordinator-card__name {
+  color: #211245;
+}
+
+[data-theme="light"] .faculty-coordinator-card__org {
+  color: #5b4980;
+}
+
+@media (max-width: 480px) {
+  .faculty-coordinator-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .faculty-coordinator-card__avatar {
+    flex-basis: 64px;
+    width: 64px;
+    height: 64px;
+  }
+
+  .faculty-coordinator-card__name {
+    font-size: 0.98rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-image img,
+  .world:hover .world-image img,
+  .faculty-coordinator-card,
+  .faculty-coordinator-card:hover {
+    transform: none !important;
+    transition: none !important;
   }
 }

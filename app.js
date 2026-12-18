@@ -1806,7 +1806,7 @@
 
   if (document.querySelector('#days')) {
     function tickCountdown() {
-      const t = Math.max(0, Math.floor((new Date('2027-01-22T00:00:00+05:30') - Date.now()) / 1000));
+      const t = Math.max(0, Math.floor((new Date('2027-01-23T00:00:00+05:30') - Date.now()) / 1000));
       const vals = [Math.floor(t / 86400), Math.floor(t / 3600) % 24, Math.floor(t / 60) % 60, t % 60];
       ['days', 'hours', 'mins', 'secs'].forEach((id, i) => {
         const el = document.getElementById(id);
@@ -2531,6 +2531,10 @@
               }
             });
           }
+        }
+        if (settings.event_info && settings.event_info.dates) {
+          const evSub = document.getElementById('regEventSubtitle');
+          if (evSub) evSub.textContent = `${settings.event_info.dates} · ${settings.event_info.venue || 'VVITU'}`;
         }
         if (settings.contact_info && settings.contact_info.faculty_coordinator) {
           const coordEl = document.getElementById('regCoordinatorName');
@@ -3750,9 +3754,9 @@
     const daySections = [...document.querySelectorAll('[data-day-section]')];
     const schedCards = [...document.querySelectorAll('[data-sched-id]')];
     const DAY_LABELS = {
-      '1': 'DAY 01 · IGNITE THE IDEAS · FRI 22 JAN',
-      '2': 'DAY 02 · BUILD BEYOND BOUNDARIES · SAT 23 JAN',
-      '3': 'DAY 03 · CELEBRATE INNOVATION · SUN 24 JAN'
+      '1': 'DAY 01 · IGNITE THE IDEAS · SAT 23 JAN',
+      '2': 'DAY 02 · BUILD BEYOND BOUNDARIES · SUN 24 JAN',
+      '3': 'DAY 03 · CELEBRATE INNOVATION · MON 25 JAN'
     };
 
     // A. Lightweight Starfield Canvas (pauses outside viewport & respects reduced motion)
@@ -3954,8 +3958,8 @@
     }
 
     // E. Real-Time Asia/Kolkata (IST) Festival Progress Tracker
-    const EVENT_START_MS = Date.parse('2027-01-22T08:00:00+05:30');
-    const EVENT_END_MS = Date.parse('2027-01-24T16:00:00+05:30');
+    const EVENT_START_MS = Date.parse('2027-01-23T08:00:00+05:30');
+    const EVENT_END_MS = Date.parse('2027-01-25T16:00:00+05:30');
     const parsedActivities = schedCards.map((el) => ({
       el,
       id: el.dataset.schedId,
@@ -3976,10 +3980,10 @@
       if (nowMs < EVENT_START_MS) {
         const diffDays = Math.floor((EVENT_START_MS - nowMs) / 86400000);
         const msg = diffDays > 0
-          ? `Upcoming · Starts 22 Jan 2027 · 08:00 AM IST (${diffDays}d remaining)`
-          : 'Upcoming · Starts 22 January 2027 · 08:00 AM IST';
+          ? `Upcoming · Starts 23 Jan 2027 · 08:00 AM IST (${diffDays}d remaining)`
+          : 'Upcoming · Starts 23 January 2027 · 08:00 AM IST';
         if (textSpan) textSpan.textContent = msg;
-        if (stickyLiveEl) stickyLiveEl.textContent = 'Upcoming · 22–24 Jan 2027 (IST)';
+        if (stickyLiveEl) stickyLiveEl.textContent = 'Upcoming · 23–25 Jan 2027 (IST)';
         return;
       }
 
