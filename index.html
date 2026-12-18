@@ -18,6 +18,8 @@
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script defer src="app.js"></script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/vyoma-portal-passage.css">
+  <script defer src="assets/vyoma-portal-passage.js"></script>
 </head>
 <body class="home-page">
   <header class="orbital-hud" id="orbitalHud">
@@ -303,47 +305,57 @@
       </div>
     </section>
 
-    <section class="world dune" id="dune">
-      <div class="world-glow world-glow--dune" aria-hidden="true"></div>
-      <div class="world-image">
-        <img src="assets/track0-dune-v2.jpg" alt="Dune to Dawn futuristic sunrise over golden desert dunes and sustainable city" loading="lazy">
-      </div>
-      <div class="world-copy reveal">
-        <div class="eyebrow">02 / Track 01 — Solve today</div>
-        <h2>Dune<br>to Dawn.</h2>
-        <h3>Solve What Exists.</h3>
-        <p>Observe. Understand. Solve. Improve. Turn everyday problems into practical, meaningful solutions.</p>
-        <div class="themes">
-          <div>01 · Food &amp; Resource Management</div>
-          <div>02 · Crowd &amp; Queue Management</div>
-          <div>03 · Waste &amp; Cleanliness</div>
-          <div>04 · Transportation &amp; Accessibility</div>
-          <div>05 · Community &amp; Public Welfare</div>
-          <div>06 · Student &amp; Campus Life</div>
+    <section class="vp-passage" id="dune" data-vp-passage aria-label="VYOMA event track journey">
+      <span class="vp-anchor" id="alchemy" aria-hidden="true"></span>
+      <div class="vp-stage">
+        <div class="vp-scene vp-scene--dune" aria-hidden="true"><img class="vp-art" src="assets/track0-dune-v2.jpg" alt="" decoding="async" loading="lazy"></div>
+        <div class="vp-scene vp-scene--alchemy" aria-hidden="true"><img class="vp-art" src="assets/track1-alchemy-v2.jpg" alt="" decoding="async" loading="lazy"></div>
+        <div class="vp-atmosphere" aria-hidden="true"></div>
+        <div class="vp-ring" aria-hidden="true"></div>
+        <article class="vp-copy vp-copy--dune">
+          <img class="vp-static-art" src="assets/track0-dune-v2.jpg" alt="" loading="lazy" decoding="async">
+          <p class="vp-eyebrow">Track 01 · Solve today</p>
+          <h2 class="vp-title">Dune to<br>Dawn.</h2>
+          <h3 class="vp-tagline">Solve What Exists.</h3>
+          <p class="vp-description">Observe. Understand. Solve. Improve. Turn everyday problems into practical, meaningful solutions.</p>
+          <h3 class="vp-domain-title">Challenge domains</h3>
+          <ul class="vp-domains">
+            <li class="vp-domain">Food &amp; Resource Management</li>
+            <li class="vp-domain">Crowd &amp; Queue Management</li>
+            <li class="vp-domain">Waste &amp; Cleanliness</li>
+            <li class="vp-domain">Transportation &amp; Accessibility</li>
+            <li class="vp-domain">Community &amp; Public Welfare</li>
+            <li class="vp-domain">Student &amp; Campus Life</li>
+          </ul>
+          <a class="vp-action" href="register.html?track=0">Choose Dune to Dawn <span aria-hidden="true">&nbsp;↗</span></a>
+        </article>
+        <article class="vp-copy vp-copy--alchemy">
+          <img class="vp-static-art" src="assets/track1-alchemy-v2.jpg" alt="" loading="lazy" decoding="async">
+          <p class="vp-eyebrow">Track 02 · Shape tomorrow</p>
+          <h2 class="vp-title">Alchemy.</h2>
+          <h3 class="vp-tagline">Create What Doesn't.</h3>
+          <p class="vp-description">Imagine. Experiment. Invent. Transform. Explore future technologies with a scientific or technological foundation.</p>
+          <h3 class="vp-domain-title">Challenge domains</h3>
+          <ul class="vp-domains">
+            <li class="vp-domain">AI &amp; Autonomous Systems</li>
+            <li class="vp-domain">Future Cities &amp; Infrastructure</li>
+            <li class="vp-domain">Healthcare &amp; Biotechnology</li>
+            <li class="vp-domain">Energy &amp; Sustainability</li>
+            <li class="vp-domain">Space &amp; Beyond</li>
+            <li class="vp-domain">Human Augmentation</li>
+          </ul>
+          <a class="vp-action" href="register.html?track=1">Choose Alchemy <span aria-hidden="true">&nbsp;↗</span></a>
+        </article>
+        <div class="vp-caption" aria-hidden="true">Scroll to cross into Alchemy</div>
+        <div class="vp-controls">
+          <div class="vp-hint"><span class="vp-mouse" aria-hidden="true"></span><span class="vp-hint-text">Scroll to travel between worlds</span></div>
+          <div class="vp-route" aria-label="Track journey controls">
+            <button type="button" data-vp-go="dune" aria-current="true">Dune to Dawn</button>
+            <div class="vp-beam" aria-hidden="true"><div class="vp-fill"></div></div>
+            <button type="button" data-vp-go="alchemy" aria-current="false">Alchemy</button>
+          </div>
+          <button class="vp-replay" type="button" tabindex="-1">Replay journey</button>
         </div>
-        <a class="pill" href="register.html?track=0">Choose this track ↗</a>
-      </div>
-    </section>
-
-    <section class="world alchemy" id="alchemy">
-      <div class="world-glow world-glow--alchemy" aria-hidden="true"></div>
-      <div class="world-image">
-        <img src="assets/track1-alchemy-v2.jpg" alt="Alchemy futuristic deep-space AI and robotics innovation laboratory" loading="lazy">
-      </div>
-      <div class="world-copy reveal">
-        <div class="eyebrow">03 / Track 02 — Shape tomorrow</div>
-        <h2>Alchemy.</h2>
-        <h3>Create What Doesn't.</h3>
-        <p>Imagine. Experiment. Invent. Transform. Explore future technologies with a scientific or technological foundation.</p>
-        <div class="themes">
-          <div>01 · AI &amp; Autonomous Systems</div>
-          <div>02 · Future Cities &amp; Infrastructure</div>
-          <div>03 · Healthcare &amp; Biotechnology</div>
-          <div>04 · Energy &amp; Sustainability</div>
-          <div>05 · Space &amp; Beyond</div>
-          <div>06 · Human Augmentation</div>
-        </div>
-        <a class="pill" href="register.html?track=1">Choose this track ↗</a>
       </div>
     </section>
 
